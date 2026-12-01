@@ -6,7 +6,8 @@ import { authenticate, authorize } from "../middlewares/auth.js";
 import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
 import { imageUpload } from "../middlewares/upload.js";
-import { deleteStoredImage, storeImage } from "../services/storage.service.js";
+import { deleteStoredImage } from "../services/storage.service.js";
+import { imageReference, optionalImageReference, formBoolean, withStoredImage } from "../validators/image-input.js";
 
 const router = Router();
 const packageSchema = z.object({
@@ -14,14 +15,14 @@ const packageSchema = z.object({
   slug: z.string().trim().regex(/^[a-z0-9-]+$/),
   style: z.string().trim().min(2),
   description: z.string().trim().min(10),
-  imageUrl: z.string().url().nullable().optional(),
+  imageUrl: optionalImageReference,
   basePrice: z.coerce.number().positive(),
   standardTables: z.coerce.number().int().positive(),
-  isFeatured: z.boolean().optional(),
-  isActive: z.boolean().optional(),
+  isFeatured: formBoolean.optional(),
+  isActive: formBoolean.optional(),
 });
 const imageSchema = z.object({
-  url: z.string().url().max(500),
+  url: imageReference,
   altText: z.string().trim().max(255).nullable().optional(),
   sortOrder: z.coerce.number().int().min(0).default(0),
   isCover: z.boolean().default(false),
@@ -57,15 +58,15 @@ router.get("/:id", asyncHandler(async (req, res) => {
   res.json({ success: true, data: item });
 }));
 
-router.post("/", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
+router.post("/", authenticate, authorize("ADMIN"), imageUpload.single("image"), asyncHandler(async (req, res) => {
   const input = packageSchema.parse(req.body);
-  const data = await prisma.weddingPackage.create({ data: input });
+  const data = await withStoredImage(req.file, (url) => prisma.weddingPackage.create({ data: { ...input, ...(url ? { imageUrl: url } : {}) } }));
   res.status(201).json({ success: true, data });
 }));
 
-router.patch("/:id", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
+router.patch("/:id", authenticate, authorize("ADMIN"), imageUpload.single("image"), asyncHandler(async (req, res) => {
   const input = packageSchema.partial().parse(req.body);
-  const data = await prisma.weddingPackage.update({ where: { id: req.params.id! }, data: input });
+  const data = await withStoredImage(req.file, (url) => prisma.weddingPackage.update({ where: { id: req.params.id! }, data: { ...input, ...(url ? { imageUrl: url } : {}) } }));
   res.json({ success: true, data });
 }));
 
@@ -96,17 +97,16 @@ router.post("/:id/images/upload", authenticate, authorize("ADMIN"), imageUpload.
     sortOrder: z.coerce.number().int().min(0).default(0),
     isCover: z.enum(["true", "false"]).default("false").transform((value) => value === "true"),
   }).parse(req.body);
-  const stored = await storeImage(req.file);
-  const data = await prisma.$transaction(async (tx) => {
+  const data = await withStoredImage(req.file, (url) => prisma.$transaction(async (tx) => {
     const weddingPackage = await tx.weddingPackage.findUnique({ where: { id: req.params.id! } });
     if (!weddingPackage) throw new ApiError(404, "Khong tim thay goi cuoi");
     const count = await tx.packageImage.count({ where: { packageId: weddingPackage.id } });
     const isCover = input.isCover || count === 0;
     if (isCover) await tx.packageImage.updateMany({ where: { packageId: weddingPackage.id }, data: { isCover: false } });
-    const image = await tx.packageImage.create({ data: { packageId: weddingPackage.id, url: stored.url, altText: input.altText, sortOrder: input.sortOrder, isCover } });
-    if (isCover) await tx.weddingPackage.update({ where: { id: weddingPackage.id }, data: { imageUrl: stored.url } });
+    const image = await tx.packageImage.create({ data: { packageId: weddingPackage.id, url: url!, altText: input.altText, sortOrder: input.sortOrder, isCover } });
+    if (isCover) await tx.weddingPackage.update({ where: { id: weddingPackage.id }, data: { imageUrl: url } });
     return image;
-  });
+  }));
   res.status(201).json({ success: true, data });
 }));
 
@@ -125,16 +125,16 @@ router.post("/:id/images", authenticate, authorize("ADMIN"), asyncHandler(async 
   res.status(201).json({ success: true, data });
 }));
 
-router.patch("/:id/images/:imageId", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
-  const input = imageSchema.partial().parse(req.body);
-  const data = await prisma.$transaction(async (tx) => {
+router.patch("/:id/images/:imageId", authenticate, authorize("ADMIN"), imageUpload.single("image"), asyncHandler(async (req, res) => {
+  const input = imageSchema.partial().extend({ isCover: formBoolean.optional(), sortOrder: z.coerce.number().int().min(0).optional() }).parse(req.body);
+  const data = await withStoredImage(req.file, (url) => prisma.$transaction(async (tx) => {
     const current = await tx.packageImage.findFirst({ where: { id: req.params.imageId!, packageId: req.params.id! } });
     if (!current) throw new ApiError(404, "Khong tim thay anh trong goi cuoi");
     if (input.isCover) await tx.packageImage.updateMany({ where: { packageId: current.packageId, id: { not: current.id } }, data: { isCover: false } });
-    const image = await tx.packageImage.update({ where: { id: current.id }, data: input });
+    const image = await tx.packageImage.update({ where: { id: current.id }, data: { ...input, ...(url ? { url } : {}) } });
     if (image.isCover) await tx.weddingPackage.update({ where: { id: current.packageId }, data: { imageUrl: image.url } });
     return image;
-  });
+  }));
   res.json({ success: true, data });
 }));
 

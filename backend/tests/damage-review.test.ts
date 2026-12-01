@@ -1,0 +1,16 @@
+import express from "express";
+import type { Server } from "node:http";
+import { beforeAll, afterAll, beforeEach, expect, it, vi } from "vitest";
+const db = vi.hoisted(() => ({ damageReport: { findUnique: vi.fn(), update: vi.fn() }, weddingContract: { findUniqueOrThrow: vi.fn() } }));
+vi.mock("../src/config/prisma.js", () => ({ prisma: { ...db, $transaction: (fn: any) => fn(db) } }));
+vi.mock("../src/middlewares/auth.js", () => ({ authenticate: (req: any, _res: any, next: any) => { req.auth = { userId: "admin", role: "ADMIN" }; next(); }, authorize: () => (_req: any, _res: any, next: any) => next() }));
+import { damagesRouter } from "../src/routes/damages.routes.js";
+import { errorHandler } from "../src/middlewares/error-handler.js";
+let server: Server, base: string;
+beforeAll(async () => { const app = express(); app.use(express.json()); app.use(damagesRouter); app.use(errorHandler); server = app.listen(0, "127.0.0.1"); await new Promise<void>((r) => server.once("listening", r)); const address = server.address(); if (!address || typeof address === "string") throw Error("server"); base = `http://127.0.0.1:${address.port}`; });
+afterAll(async () => { await new Promise<void>((r) => server.close(() => r())); });
+beforeEach(() => { vi.resetAllMocks(); db.damageReport.findUnique.mockResolvedValue({ id: "d", contractId: "c", status: "PENDING", approvedCost: null }); db.weddingContract.findUniqueOrThrow.mockResolvedValue({ status: "IN_PROGRESS", handedOverAt: null }); db.damageReport.update.mockImplementation(async ({ data }) => ({ id: "d", ...data })); });
+const save = (body: unknown) => fetch(base + "/d/review", { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+it("Admin lưu ghi chú báo cáo đang chờ không bị 422", async () => { expect((await save({ status: "PENDING", approvedCost: null, reviewNote: "Cần xác minh thêm" })).status).toBe(200); expect(db.damageReport.update).toHaveBeenCalledOnce(); });
+it("duyệt vẫn phải ghi tổng chi phí, 0đ là hợp lệ", async () => { expect((await save({ status: "APPROVED", approvedCost: null })).status).toBe(422); expect((await save({ status: "APPROVED", approvedCost: 0 })).status).toBe(200); });
+it("sau bàn giao không được đưa báo cáo về PENDING", async () => { db.weddingContract.findUniqueOrThrow.mockResolvedValue({ status: "IN_PROGRESS", handedOverAt: new Date() }); expect((await save({ status: "PENDING" })).status).toBe(409); expect(db.damageReport.update).not.toHaveBeenCalled(); });

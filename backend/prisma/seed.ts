@@ -1,6 +1,9 @@
 import bcrypt from "bcryptjs";
 import { PrismaClient, type CatalogType, type RoleCode } from "@prisma/client";
 import { menuSeeds } from "./menu-data.js";
+import { siteContentSeeds } from "../src/data/site-content.js";
+import { publishCustomerFaqs } from "../src/data/customer-faqs.js";
+import { calculateContractPricing } from "../src/domain/pricing.js";
 
 const prisma = new PrismaClient();
 
@@ -11,31 +14,45 @@ const roles: Array<{ code: RoleCode; name: string }> = [
 ];
 
 const catalogs: Array<{ name: string; type: CatalogType; unit: string; unitPrice: number; description: string }> = [
-  { name: "Rap cuoi", type: "EQUIPMENT", unit: "bo", unitPrice: 6000000, description: "Rap cuoi chac chan, phu hop khong gian tai gia." },
-  { name: "Ban ghe", type: "EQUIPMENT", unit: "ban", unitPrice: 350000, description: "Ban ghe kem ao ghe va no trang tri." },
-  { name: "Ban gia tien", type: "DECORATION", unit: "bo", unitPrice: 3500000, description: "Trang tri ban gia tien dong bo." },
-  { name: "Hoa trang tri", type: "DECORATION", unit: "goi", unitPrice: 4500000, description: "Hoa tuoi va hoa cao cap theo chu de." },
-  { name: "San khau", type: "EQUIPMENT", unit: "bo", unitPrice: 5000000, description: "San khau, phong nen va bang ten." },
-  { name: "Am thanh", type: "SERVICE", unit: "goi", unitPrice: 4000000, description: "He thong am thanh va ky thuat vien." },
-  { name: "Anh sang", type: "SERVICE", unit: "goi", unitPrice: 3000000, description: "Anh sang san khau va khong gian." },
-  { name: "MC", type: "SERVICE", unit: "ca", unitPrice: 2500000, description: "MC dan chuong trinh tiec cuoi." },
-  { name: "Chup anh", type: "SERVICE", unit: "goi", unitPrice: 5000000, description: "Nhiep anh gia va album anh so." },
-  { name: "Quay phim", type: "SERVICE", unit: "goi", unitPrice: 6500000, description: "Quay phim va video highlight." },
-  { name: "Mon khai vi", type: "FOOD", unit: "ban", unitPrice: 450000, description: "Khai vi theo thuc don da chon." },
-  { name: "Mon chinh", type: "FOOD", unit: "ban", unitPrice: 2200000, description: "Thuc don mon chinh cho mot ban." },
-  { name: "Mon trang mieng", type: "FOOD", unit: "ban", unitPrice: 300000, description: "Trai cay hoac che trang mieng." },
-  { name: "Nuoc uong", type: "FOOD", unit: "ban", unitPrice: 300000, description: "Nuoc ngot va nuoc suoi." },
-  { name: "Van chuyen", type: "TRANSPORT", unit: "chuyen", unitPrice: 2000000, description: "Van chuyen trong ban kinh tieu chuan." },
-  { name: "Phuc vu", type: "SERVICE", unit: "nhan vien", unitPrice: 500000, description: "Nhan vien phuc vu tiec." },
+  { name: "Rap cuoi", type: "EQUIPMENT", unit: "bo", unitPrice: 50000, description: "Rap cuoi chac chan, phu hop khong gian tai gia." },
+  { name: "Ban ghe", type: "EQUIPMENT", unit: "ban", unitPrice: 5000, description: "Ban ghe kem ao ghe va no trang tri." },
+  { name: "Ban gia tien", type: "DECORATION", unit: "bo", unitPrice: 20000, description: "Trang tri ban gia tien dong bo." },
+  { name: "Hoa trang tri", type: "DECORATION", unit: "goi", unitPrice: 25000, description: "Hoa tuoi va hoa theo chu de." },
+  { name: "San khau", type: "EQUIPMENT", unit: "bo", unitPrice: 40000, description: "San khau, phong nen va bang ten." },
+  { name: "Am thanh", type: "SERVICE", unit: "goi", unitPrice: 30000, description: "He thong am thanh va ky thuat vien." },
+  { name: "Anh sang", type: "SERVICE", unit: "goi", unitPrice: 20000, description: "Anh sang san khau va khong gian." },
+  { name: "MC", type: "SERVICE", unit: "ca", unitPrice: 30000, description: "MC dan chuong trinh tiec cuoi." },
+  { name: "Chup anh", type: "SERVICE", unit: "goi", unitPrice: 40000, description: "Nhiep anh gia va album anh so." },
+  { name: "Quay phim", type: "SERVICE", unit: "goi", unitPrice: 50000, description: "Quay phim va video highlight." },
+  { name: "Mon khai vi", type: "FOOD", unit: "ban", unitPrice: 5000, description: "Khai vi theo thuc don da chon." },
+  { name: "Mon chinh", type: "FOOD", unit: "ban", unitPrice: 20000, description: "Thuc don mon chinh cho mot ban." },
+  { name: "Mon trang mieng", type: "FOOD", unit: "ban", unitPrice: 4000, description: "Trai cay hoac che trang mieng." },
+  { name: "Nuoc uong", type: "FOOD", unit: "ban", unitPrice: 4000, description: "Nuoc ngot va nuoc suoi." },
+  { name: "Van chuyen", type: "TRANSPORT", unit: "chuyen", unitPrice: 15000, description: "Van chuyen trong ban kinh tieu chuan." },
+  { name: "Phuc vu", type: "SERVICE", unit: "nhan vien", unitPrice: 5000, description: "Nhan vien phuc vu tiec." },
 ];
 
 const packages = [
-  { name: "Goi Tiet kiem", slug: "goi-tiet-kiem", style: "Toi gian", basePrice: 28000000, standardTables: 15, isFeatured: false, imageUrl: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=85", description: "Lua chon gon gang, am cung cho tiec cuoi quy mo nho." },
-  { name: "Goi Truyen thong", slug: "goi-truyen-thong", style: "Truyen thong", basePrice: 42000000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85", description: "Khong gian trang trong voi day du nghi le va dich vu can thiet." },
-  { name: "Goi Rustic", slug: "goi-rustic", style: "Rustic", basePrice: 56000000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1600&q=85", description: "Chat lieu moc, hoa la tu nhien va khong gian gan gui." },
-  { name: "Goi Hien dai", slug: "goi-hien-dai", style: "Hien dai", basePrice: 72000000, standardTables: 25, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&q=85", description: "Thiet ke thanh lich, anh sang tinh te va quy trinh chuyen nghiep." },
-  { name: "Goi VIP", slug: "goi-vip", style: "Sang trong", basePrice: 120000000, standardTables: 30, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1600&q=85", description: "Trai nghiem tron goi cao cap voi trang tri va dich vu ca nhan hoa." },
+  { name: "Goi Tiet kiem", slug: "goi-tiet-kiem", style: "Toi gian", basePrice: 10000, standardTables: 15, isFeatured: false, imageUrl: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=85", description: "Lua chon gon gang, am cung cho tiec cuoi quy mo nho." },
+  { name: "Goi Truyen thong", slug: "goi-truyen-thong", style: "Truyen thong", basePrice: 20000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85", description: "Khong gian trang trong voi day du nghi le va dich vu can thiet." },
+  { name: "Goi Rustic", slug: "goi-rustic", style: "Rustic", basePrice: 30000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1600&q=85", description: "Chat lieu moc, hoa la tu nhien va khong gian gan gui." },
+  { name: "Goi Hien dai", slug: "goi-hien-dai", style: "Hien dai", basePrice: 40000, standardTables: 25, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&q=85", description: "Thiet ke thanh lich, anh sang tinh te va quy trinh chuyen nghiep." },
+  { name: "Goi VIP", slug: "goi-vip", style: "Sang trong", basePrice: 50000, standardTables: 30, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1600&q=85", description: "Trai nghiem tron goi cao cap voi trang tri va dich vu ca nhan hoa." },
 ];
+
+const requiredCatalogNamesByPackage: Record<string, string[]> = {
+  "goi-tiet-kiem": ["Rap cuoi", "Ban ghe"],
+  "goi-truyen-thong": ["Rap cuoi", "Ban ghe", "San khau"],
+  "goi-rustic": ["Rap cuoi", "Ban ghe", "Hoa trang tri", "San khau"],
+  "goi-hien-dai": ["Rap cuoi", "Ban ghe", "Hoa trang tri", "San khau", "Am thanh"],
+  "goi-vip": ["Rap cuoi", "Ban ghe", "Hoa trang tri", "San khau", "Am thanh"],
+};
+
+const menuPriceByGroup: Record<string, number> = {
+  "Bộ thực đơn 1": 1000,
+  "Bộ thực đơn 2": 1500,
+  "Bộ thực đơn 3": 2000,
+};
 
 const galleryImages = [
   { url: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1600&q=85", altText: "Cặp đôi trong không gian tiệc cưới" },
@@ -84,20 +101,22 @@ async function main() {
 
   for (const item of catalogs) await prisma.catalogItem.upsert({ where: { name_type: { name: item.name, type: item.type } }, update: item, create: item });
   await prisma.catalogItem.updateMany({ where: { type: "FOOD", name: { in: ["Mon khai vi", "Mon chinh", "Mon trang mieng", "Nuoc uong", "Món khai vị", "Món chính", "Món tráng miệng", "Nước uống"] } }, data: { isActive: false } });
-  const foodAndDrink = await prisma.catalogItem.upsert({
+  await prisma.catalogItem.upsert({
     where: { name_type: { name: "Đồ ăn và thức uống", type: "FOOD" } },
-    update: { description: "Combo thực đơn và thức uống được chọn cho tiệc cưới.", unit: "gói", unitPrice: 3250000, isActive: true },
-    create: { name: "Đồ ăn và thức uống", type: "FOOD", description: "Combo thực đơn và thức uống được chọn cho tiệc cưới.", unit: "gói", unitPrice: 3250000 },
+    update: { description: "Combo thực đơn và thức uống được chọn cho tiệc cưới.", unit: "gói", unitPrice: 20000, isActive: true },
+    create: { name: "Đồ ăn và thức uống", type: "FOOD", description: "Combo thực đơn và thức uống được chọn cho tiệc cưới.", unit: "gói", unitPrice: 20000 },
   });
   for (const item of packages) await prisma.weddingPackage.upsert({ where: { slug: item.slug }, update: item, create: item });
-  const packageRows = await prisma.weddingPackage.findMany();
+  const packageRows = await prisma.weddingPackage.findMany({ where: { slug: { in: packages.map((item) => item.slug) } } });
   const catalogRows = await prisma.catalogItem.findMany();
+  const packageCatalogItems = catalogRows.filter((item) => ["Rap cuoi", "Ban ghe", "Hoa trang tri", "San khau", "Am thanh"].includes(item.name));
   for (const [packageIndex, weddingPackage] of packageRows.entries()) {
-    await prisma.packageCatalogItem.updateMany({ where: { packageId: weddingPackage.id }, data: { isRequired: false } });
-    for (const catalogItem of catalogRows.filter((item) => ["Rap cuoi", "Ban ghe", "Hoa trang tri", "San khau", "Am thanh"].includes(item.name))) {
-      await prisma.packageCatalogItem.upsert({ where: { packageId_catalogItemId: { packageId: weddingPackage.id, catalogItemId: catalogItem.id } }, update: { isRequired: false }, create: { packageId: weddingPackage.id, catalogItemId: catalogItem.id, quantity: 1, isRequired: false } });
+    await prisma.packageCatalogItem.deleteMany({ where: { packageId: weddingPackage.id, catalogItemId: { notIn: packageCatalogItems.map((item) => item.id) } } });
+    const requiredNames = new Set(requiredCatalogNamesByPackage[weddingPackage.slug] ?? ["Rap cuoi", "Ban ghe"]);
+    for (const catalogItem of packageCatalogItems) {
+      const isRequired = requiredNames.has(catalogItem.name);
+      await prisma.packageCatalogItem.upsert({ where: { packageId_catalogItemId: { packageId: weddingPackage.id, catalogItemId: catalogItem.id } }, update: { quantity: 1, isRequired }, create: { packageId: weddingPackage.id, catalogItemId: catalogItem.id, quantity: 1, isRequired } });
     }
-    await prisma.packageCatalogItem.upsert({ where: { packageId_catalogItemId: { packageId: weddingPackage.id, catalogItemId: foodAndDrink.id } }, update: { quantity: 1, isRequired: false }, create: { packageId: weddingPackage.id, catalogItemId: foodAndDrink.id, quantity: 1, isRequired: false } });
     const candidates = [
       { url: weddingPackage.imageUrl!, altText: `Ảnh đại diện ${weddingPackage.name}` },
       ...galleryImages.slice(packageIndex),
@@ -112,14 +131,15 @@ async function main() {
       });
     }
   }
-  for (const [jobName, amount] of [["Dung rap", 500000], ["Thao rap", 500000], ["Trang tri gia tien", 700000], ["Trang tri san khau", 800000], ["Am thanh anh sang", 900000], ["Chup anh", 1500000], ["Quay phim", 1800000], ["MC", 2000000], ["Phuc vu", 450000], ["Van chuyen", 600000]] as const) {
+  for (const [jobName, amount] of [["Dung rap", 15000], ["Thao rap", 10000], ["Trang tri gia tien", 20000], ["Trang tri san khau", 25000], ["Am thanh anh sang", 30000], ["Chup anh", 40000], ["Quay phim", 50000], ["MC", 35000], ["Phuc vu", 10000], ["Van chuyen", 15000]] as const) {
     await prisma.staffRate.upsert({ where: { jobName }, update: { amount }, create: { jobName, amount } });
   }
   for (const comboSeed of menuSeeds) {
+    const pricePerTable = menuPriceByGroup[comboSeed.groupName] ?? 1000;
     const combo = await prisma.menuCombo.upsert({
       where: { code: comboSeed.code },
-      update: { name: comboSeed.name, groupName: comboSeed.groupName, sortOrder: comboSeed.sortOrder, isActive: true },
-      create: { code: comboSeed.code, name: comboSeed.name, groupName: comboSeed.groupName, sortOrder: comboSeed.sortOrder },
+      update: { name: comboSeed.name, groupName: comboSeed.groupName, pricePerTable, sortOrder: comboSeed.sortOrder, isActive: true },
+      create: { code: comboSeed.code, name: comboSeed.name, groupName: comboSeed.groupName, pricePerTable, sortOrder: comboSeed.sortOrder },
     });
     for (const [index, dish] of comboSeed.dishes.entries()) {
       const id = `dish_${comboSeed.code.toLowerCase()}_${index + 1}`;
@@ -130,10 +150,36 @@ async function main() {
       });
     }
   }
+  const pendingContracts = await prisma.weddingContract.findMany({
+    where: { status: "PENDING_DEPOSIT", paidAmount: 0 },
+    include: { signature: true, items: true, menuCombo: true, weddingPackage: { include: { packageItems: { include: { catalogItem: true } } } } },
+  });
+  for (const contract of pendingContracts.filter((item) => !item.signature)) {
+    const selectedItemIds = new Set(contract.items.map((item) => item.catalogItemId));
+    const selectedOptionalItems = contract.weddingPackage.packageItems.filter((item) => !item.isRequired && selectedItemIds.has(item.catalogItemId));
+    const pricing = calculateContractPricing({
+      basePrice: Number(contract.weddingPackage.basePrice),
+      standardTables: contract.weddingPackage.standardTables,
+      tableCount: contract.tableCount,
+      depositRate: Number(contract.depositRate),
+      items: [
+        ...selectedOptionalItems.map((item) => ({ unitPrice: Number(item.catalogItem.unitPrice), quantity: item.quantity })),
+        ...(contract.menuCombo && Number(contract.menuCombo.pricePerTable) > 0 ? [{ unitPrice: Number(contract.menuCombo.pricePerTable), quantity: contract.tableCount }] : []),
+      ],
+    });
+    await prisma.$transaction([
+      prisma.weddingContract.update({ where: { id: contract.id }, data: { subtotal: pricing.subtotal, totalAmount: pricing.totalAmount, depositAmount: pricing.depositAmount, remainingAmount: pricing.remainingAmount } }),
+      prisma.contractPayment.updateMany({ where: { contractId: contract.id, type: "DEPOSIT", receivedAmount: 0 }, data: { expectedAmount: pricing.depositAmount } }),
+    ]);
+  }
   for (const [question, answer, keywords] of faqs) {
     const existing = await prisma.chatbotFaq.findFirst({ where: { question } });
     if (existing) await prisma.chatbotFaq.update({ where: { id: existing.id }, data: { answer, keywords, isActive: true } });
     else await prisma.chatbotFaq.create({ data: { question, answer, keywords } });
+  }
+  await publishCustomerFaqs(prisma);
+  for (const item of siteContentSeeds) {
+    await prisma.siteContent.upsert({ where: { key: item.key }, update: item, create: item });
   }
   console.log("Da tao du lieu mau. Mat khau demo: Wedding@123");
 }

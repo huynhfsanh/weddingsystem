@@ -4,8 +4,9 @@ import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth, homeForRole } from "@/features/auth/AuthContext";
 import { BrandLogo } from "@/components/brand/BrandLogo";
+import { FloatingChatbot } from "@/components/chat/FloatingChatbot";
 
-const links = [["/", "Trang chủ"], ["/packages", "Gói cưới"], ["/about", "Về chúng tôi"], ["/faq", "Câu hỏi thường gặp"], ["/contact", "Liên hệ"]];
+const links = [["/", "Trang chủ"], ["/packages", "Gói cưới"], ["/faq", "Câu hỏi thường gặp"], ["/contact", "Liên hệ"]];
 
 export const PublicLayout = () => {
   const [open, setOpen] = useState(false);
@@ -21,6 +22,7 @@ export const PublicLayout = () => {
       {open && <nav className="border-t border-slate-100 bg-white px-4 py-3 lg:hidden">{links.map(([to, label]) => <NavLink key={to} to={to} onClick={() => setOpen(false)} className="block py-3 text-sm font-medium text-slate-700">{label}</NavLink>)}<Link className="block py-3 text-sm font-semibold text-primary-700" to={user ? homeForRole(user.role.code) : "/login"} onClick={() => setOpen(false)}>{user ? `${user.fullName} · Vào hệ thống` : "Đăng nhập"}</Link>{user && <button className="flex w-full items-center gap-2 py-3 text-sm font-semibold text-red-600" onClick={() => { setOpen(false); void logout(); }}><LogOut className="h-4 w-4" />Đăng xuất</button>}</nav>}
     </header>
     <main><Outlet /></main>
-    <footer className="border-t border-primary-100 bg-primary-900 py-10 text-primary-50"><div className="page-container grid gap-8 md:grid-cols-3"><div><BrandLogo light /><p className="mt-3 max-w-sm text-sm leading-6 text-primary-100">Dịch vụ tiệc cưới trọn gói tại gia, được theo dõi minh bạch từ tư vấn đến nghiệm thu.</p></div><div><div className="font-semibold">Liên hệ</div><p className="mt-3 text-sm text-primary-100">0799392717<br />hello@example.com<br />Điện Bàn Bắc, Đà Nẵng</p></div><div><div className="font-semibold">Thời gian phục vụ</div><p className="mt-3 text-sm text-primary-100">08:00 - 20:00, tất cả các ngày</p></div></div></footer>
+    <FloatingChatbot />
+    <footer className="border-t border-primary-100 bg-primary-900 py-10 text-primary-50"><div className="page-container grid gap-8 md:grid-cols-3"><div><BrandLogo light /><p className="mt-3 max-w-sm text-sm leading-6 text-primary-100">Dịch vụ tiệc cưới trọn gói tại gia, được theo dõi minh bạch từ tư vấn đến nghiệm thu.</p></div><div><div className="font-semibold">Liên hệ</div><p className="mt-3 text-sm text-primary-100">0799392717<br />huynhsanh2k4@gmail.com<br />Điện Bàn Bắc, Đà Nẵng</p></div><div><div className="font-semibold">Thời gian phục vụ</div><p className="mt-3 text-sm text-primary-100">08:00 - 20:00, tất cả các ngày</p></div></div></footer>
   </div>;
 };

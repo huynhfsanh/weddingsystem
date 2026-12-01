@@ -6,6 +6,7 @@ import { asyncHandler } from "../utils/async-handler.js";
 import { ApiError } from "../utils/api-error.js";
 import { imageUpload } from "../middlewares/upload.js";
 import { deleteStoredImage, storeImage } from "../services/storage.service.js";
+import { optionalImageReference, formBoolean, withStoredImage } from "../validators/image-input.js";
 
 const router = Router();
 const comboInclude = { dishes: { where: { isActive: true }, orderBy: { sortOrder: "asc" as const } } };
@@ -21,15 +22,15 @@ const comboSchema = z.object({
 });
 const dishSchema = z.object({
   name: z.string().trim().min(2).max(200),
-  referenceUrl: z.string().url().max(500).nullable().optional(),
-  imageUrl: z.string().url().max(500).nullable().optional(),
+  referenceUrl: z.preprocess((value) => value === "" ? null : value, z.string().url().max(500).nullable()).optional(),
+  imageUrl: optionalImageReference,
   description: z.string().trim().max(1000).nullable().optional(),
   sortOrder: z.coerce.number().int().min(0).default(0),
-  isActive: z.boolean().default(true),
+  isActive: formBoolean.default(true),
 });
 
 router.get("/", asyncHandler(async (_req, res) => {
-  const data = await prisma.menuCombo.findMany({ where: { isActive: true }, include: comboInclude, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
+  const data = await prisma.menuCombo.findMany({ where: { isActive: true, dishes: { some: { isActive: true } } }, include: comboInclude, orderBy: [{ sortOrder: "asc" }, { name: "asc" }] });
   res.json({ success: true, data });
 }));
 router.get("/dishes", asyncHandler(async (_req, res) => {
@@ -42,31 +43,35 @@ router.get("/admin/all", authenticate, authorize("ADMIN"), asyncHandler(async (_
 }));
 router.get("/:id", asyncHandler(async (req, res) => {
   const data = await prisma.menuCombo.findUnique({ where: { id: req.params.id! }, include: comboInclude });
-  if (!data) throw new ApiError(404, "Khong tim thay combo thuc don");
+  if (!data || !data.isActive || !data.dishes.length) throw new ApiError(404, "Không tìm thấy combo thực đơn đang phục vụ.");
   res.json({ success: true, data });
 }));
 router.post("/", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
-  const data = await prisma.menuCombo.create({ data: comboSchema.parse(req.body), include: adminComboInclude });
+  const data = await prisma.menuCombo.create({ data: { ...comboSchema.parse(req.body), isActive: false }, include: adminComboInclude });
   res.status(201).json({ success: true, data });
 }));
 router.patch("/:id", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
-  const data = await prisma.menuCombo.update({ where: { id: req.params.id! }, data: comboSchema.partial().parse(req.body), include: adminComboInclude });
+  const input = comboSchema.partial().extend({ pricePerTable: z.coerce.number().nonnegative().optional(), sortOrder: z.coerce.number().int().min(0).optional(), isActive: z.boolean().optional() }).parse(req.body);
+  if (input.isActive && !await prisma.menuDish.count({ where: { comboId: req.params.id!, isActive: true } })) throw new ApiError(422, "Thêm ít nhất một món trước khi hiển thị thực đơn.");
+  const data = await prisma.menuCombo.update({ where: { id: req.params.id! }, data: input, include: adminComboInclude });
   res.json({ success: true, data });
 }));
 router.delete("/:id", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
   await prisma.menuCombo.update({ where: { id: req.params.id! }, data: { isActive: false } });
   res.status(204).send();
 }));
-router.post("/:id/dishes", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
+router.post("/:id/dishes", authenticate, authorize("ADMIN"), imageUpload.single("image"), asyncHandler(async (req, res) => {
   const combo = await prisma.menuCombo.findUnique({ where: { id: req.params.id! } });
   if (!combo) throw new ApiError(404, "Khong tim thay combo thuc don");
-  const data = await prisma.menuDish.create({ data: { comboId: combo.id, ...dishSchema.parse(req.body) } });
+  const input = dishSchema.parse(req.body);
+  const data = await withStoredImage(req.file, (url) => prisma.menuDish.create({ data: { comboId: combo.id, ...input, ...(url ? { imageUrl: url } : {}) } }));
   res.status(201).json({ success: true, data });
 }));
-router.patch("/:id/dishes/:dishId", authenticate, authorize("ADMIN"), asyncHandler(async (req, res) => {
+router.patch("/:id/dishes/:dishId", authenticate, authorize("ADMIN"), imageUpload.single("image"), asyncHandler(async (req, res) => {
   const current = await prisma.menuDish.findFirst({ where: { id: req.params.dishId!, comboId: req.params.id! } });
   if (!current) throw new ApiError(404, "Khong tim thay mon an trong combo");
-  const data = await prisma.menuDish.update({ where: { id: current.id }, data: dishSchema.partial().parse(req.body) });
+  const input = dishSchema.partial().extend({ isActive: formBoolean.optional(), sortOrder: z.coerce.number().int().min(0).optional() }).parse(req.body);
+  const data = await withStoredImage(req.file, (url) => prisma.menuDish.update({ where: { id: current.id }, data: { ...input, ...(url ? { imageUrl: url } : {}) } }));
   res.json({ success: true, data });
 }));
 router.post("/:id/dishes/:dishId/image", authenticate, authorize("ADMIN"), imageUpload.single("image"), asyncHandler(async (req, res) => {

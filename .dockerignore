@@ -6,3 +6,14 @@ node_modules
 coverage
 uploads
 *.log
+**/.env
+**/.env.*
+.env.vps
+.env.vps.*
+deploy/certs
+tmp
+backups
+.env.docker
+.env.docker.*
+artifacts
+transfer-vps

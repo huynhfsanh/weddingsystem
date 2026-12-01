@@ -1,0 +1,21 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const db = vi.hoisted(() => ({ $queryRaw: vi.fn(), user: { findUnique: vi.fn(), update: vi.fn() }, passwordResetToken: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), updateMany: vi.fn() }, refreshToken: { updateMany: vi.fn() }, auditLog: { create: vi.fn() } }));
+const mail = vi.hoisted(() => vi.fn());
+vi.mock("../src/config/prisma.js", () => ({ prisma: { ...db, $transaction: (work: any) => work(db) } }));
+vi.mock("../src/config/env.js", () => ({ env: { JWT_SECRET: "test-secret-at-least-thirty-two-characters" } }));
+vi.mock("../src/services/email.service.js", () => ({ sendEmail: mail, escapeEmailHtml: (v: string) => v }));
+import { hashResetOtp, requestPasswordOtp, resetPasswordWithOtp } from "../src/services/password-otp.service.js";
+beforeEach(() => { vi.resetAllMocks(); db.user.findUnique.mockResolvedValue({ id: "u1", status: "ACTIVE", email: "qa@example.test", fullName: "QA" }); mail.mockResolvedValue(true); });
+const token = (changes: object = {}) => ({ id: "otp1", tokenHash: hashResetOtp("otp1", "123456"), attempts: 0, expiresAt: new Date(Date.now() + 600000), ...changes });
+it("gửi OTP nhưng chỉ lưu hash, không lưu mã thô", async () => {
+  await requestPasswordOtp("qa@example.test");
+  const data = db.passwordResetToken.create.mock.calls[0]![0].data;
+  const code = mail.mock.calls[0]![0].text.match(/\b\d{6}\b/)![0];
+  expect(data.tokenHash).toBe(hashResetOtp(data.id, code)); expect(JSON.stringify(data)).not.toContain(code); expect(data.kind).toBe("OTP");
+});
+it("không tiết lộ email không tồn tại và không gửi mã", async () => { db.user.findUnique.mockResolvedValue(null); await requestPasswordOtp("none@example.test"); expect(mail).not.toHaveBeenCalled(); });
+it("giới hạn gửi lại trong 60 giây", async () => { db.passwordResetToken.findFirst.mockResolvedValue({ createdAt: new Date() }); await requestPasswordOtp("qa@example.test"); expect(mail).not.toHaveBeenCalled(); });
+it("SMTP lỗi thì vô hiệu mã chưa gửi", async () => { mail.mockResolvedValue(false); await requestPasswordOtp("qa@example.test"); expect(db.passwordResetToken.updateMany).toHaveBeenLastCalledWith(expect.objectContaining({ where: expect.objectContaining({ usedAt: null, id: expect.any(String) }) })); });
+it.each([null, token({ expiresAt: new Date(0) }), token({ attempts: 5 })])("mã hết hạn, dùng rồi hoặc bị khóa không đổi mật khẩu", async value => { db.passwordResetToken.findFirst.mockResolvedValue(value); await expect(resetPasswordWithOtp("qa@example.test", "123456", "Password123!")).rejects.toMatchObject({ statusCode: 422 }); expect(db.user.update).not.toHaveBeenCalled(); });
+it("mã sai lần thứ năm khóa mã và không đổi mật khẩu", async () => { db.passwordResetToken.findFirst.mockResolvedValue(token({ attempts: 4 })); await expect(resetPasswordWithOtp("qa@example.test", "999999", "Password123!")).rejects.toThrow(); expect(db.passwordResetToken.update).toHaveBeenCalledWith(expect.objectContaining({ data: { attempts: { increment: 1 }, usedAt: expect.any(Date) } })); expect(db.user.update).not.toHaveBeenCalled(); });
+it("mã đúng đổi mật khẩu, vô hiệu mọi mã và thu hồi phiên cũ", async () => { db.passwordResetToken.findFirst.mockResolvedValue(token()); await resetPasswordWithOtp("qa@example.test", "123456", "Password123!"); expect(db.user.update).toHaveBeenCalledWith(expect.objectContaining({ data: { passwordHash: expect.stringMatching(/^\$2/), tokenVersion: { increment: 1 } } })); expect(db.refreshToken.updateMany).toHaveBeenCalledOnce(); expect(db.passwordResetToken.updateMany).toHaveBeenCalledOnce(); });

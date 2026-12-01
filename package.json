@@ -4,6 +4,12 @@
   "private": true,
   "workspaces": ["frontend", "backend"],
   "scripts": {
+    "docker:prepare": "node backend/scripts/docker-local.mjs prepare",
+    "docker:setup": "node backend/scripts/docker-local.mjs setup",
+    "docker:status": "docker compose --env-file .env.docker -f docker-compose.local.yml ps",
+    "docker:start": "docker compose --env-file .env.docker -f docker-compose.local.yml up -d",
+    "docker:stop": "docker compose --env-file .env.docker -f docker-compose.local.yml stop",
+    "docker:package": "node backend/scripts/docker-local.mjs package",
     "dev": "concurrently -n backend,frontend -c cyan,magenta \"npm run dev -w backend\" \"npm run dev -w frontend\"",
     "build": "npm run build -w backend && npm run build -w frontend",
     "test": "npm run test -w backend && npm run test -w frontend",

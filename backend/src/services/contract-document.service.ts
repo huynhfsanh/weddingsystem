@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 
 interface ContractDocumentInput {
+  pricingVersion?: number;
   id: string;
   contractCode: string;
   customerId: string;
@@ -22,6 +23,7 @@ interface ContractDocumentInput {
 
 export const contractDocumentHash = (contract: ContractDocumentInput) => {
   const snapshot = {
+    ...((contract.pricingVersion ?? 1) >= 2 ? { pricingVersion: contract.pricingVersion } : {}),
     id: contract.id,
     contractCode: contract.contractCode,
     customerId: contract.customerId,

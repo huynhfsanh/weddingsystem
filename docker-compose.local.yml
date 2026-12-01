@@ -1,0 +1,81 @@
+name: green-wedding-local
+services:
+  mysql:
+    image: mysql:8.4
+    restart: unless-stopped
+    mem_limit: 1g
+    command: ["--innodb-buffer-pool-size=512M", "--max-connections=80"]
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Chay docker prepare truoc}
+      MYSQL_DATABASE: wedding_management
+      MYSQL_USER: wedding_app
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Chay docker prepare truoc}
+    volumes: ["mysql_data:/var/lib/mysql"]
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysql -u\"$${MYSQL_USER}\" -D\"$${MYSQL_DATABASE}\" -e 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+  backend:
+    image: green-wedding-backend:${IMAGE_TAG:-latest}
+    build: { context: ., dockerfile: backend/Dockerfile }
+    restart: unless-stopped
+    mem_limit: 768m
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: mysql://wedding_app:${MYSQL_PASSWORD}@mysql:3306/wedding_management?connection_limit=8&pool_timeout=20
+      CLIENT_URL: http://localhost:${LOCAL_HTTP_PORT:-8080},http://127.0.0.1:${LOCAL_HTTP_PORT:-8080}
+      JWT_SECRET: ${JWT_SECRET:?Chay docker prepare truoc}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Chay docker prepare truoc}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_API_MODE: ${OPENAI_API_MODE:-auto}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
+      GOOGLE_MAPS_SERVER_KEY: ${GOOGLE_MAPS_SERVER_KEY:-}
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
+      PAYMENT_WEBHOOK_URL: ${PAYMENT_WEBHOOK_URL:-}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-}
+      BUSINESS_NAME: ${BUSINESS_NAME:-Green Wedding}
+      BUSINESS_PHONE: ${BUSINESS_PHONE:-}
+      BUSINESS_EMAIL: ${BUSINESS_EMAIL:-admin@example.com}
+      BUSINESS_ADDRESS: ${BUSINESS_ADDRESS:-}
+      BUSINESS_REPRESENTATIVE: ${BUSINESS_REPRESENTATIVE:-}
+    volumes: ["uploads_data:/app/backend/uploads"]
+    depends_on: { mysql: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 5s
+      timeout: 5s
+      retries: 40
+      start_period: 30s
+  frontend:
+    image: green-wedding-frontend:${IMAGE_TAG:-latest}
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+      args: { VITE_API_URL: /api, VITE_GOOGLE_MAPS_API_KEY: "${VITE_GOOGLE_MAPS_API_KEY:-}" }
+    restart: unless-stopped
+    mem_limit: 128m
+  nginx:
+    image: green-wedding-proxy:${IMAGE_TAG:-latest}
+    build: { context: ., dockerfile: nginx/Dockerfile.local }
+    restart: unless-stopped
+    mem_limit: 128m
+    ports: ["127.0.0.1:${LOCAL_HTTP_PORT:-8080}:80"]
+    depends_on: { backend: { condition: service_healthy }, frontend: { condition: service_healthy } }
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+volumes:
+  mysql_data:
+  uploads_data:

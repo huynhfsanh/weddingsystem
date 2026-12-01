@@ -62,6 +62,12 @@ enum AssignmentStatus {
   REJECTED
 }
 
+enum AttendanceStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
 enum PhotoType {
   BEFORE_SETUP
   AFTER_SETUP
@@ -89,6 +95,12 @@ enum SupportStatus {
   CLOSED
 }
 
+enum SiteContentType {
+  TEXT
+  IMAGE
+  VIDEO
+}
+
 model Role {
   id          String   @id @default(cuid())
   code        RoleCode @unique
@@ -106,6 +118,7 @@ model User {
   roleId          String       @map("role_id")
   email           String       @unique
   passwordHash    String       @map("password_hash")
+  tokenVersion    Int          @default(0) @map("token_version")
   fullName        String       @map("full_name")
   phone           String?
   avatarUrl       String?      @map("avatar_url")
@@ -113,6 +126,7 @@ model User {
   lastLoginAt     DateTime?    @map("last_login_at")
   role            Role         @relation(fields: [roleId], references: [id])
   contracts       WeddingContract[]
+  attendanceReviews Attendance[] @relation("AttendanceReviewer")
   assignments     StaffAssignment[]
   photos          AssignmentPhoto[]
   damageReports   DamageReport[]
@@ -121,6 +135,7 @@ model User {
   supportRequests SupportRequest[]
   contractSignatures ContractSignature[]
   refreshTokens   RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
   createdAt       DateTime     @default(now()) @map("created_at")
   updatedAt       DateTime     @updatedAt @map("updated_at")
 
@@ -139,6 +154,40 @@ model RefreshToken {
 
   @@index([userId, expiresAt])
   @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  userId    String   @map("user_id")
+  tokenHash String   @unique @map("token_hash")
+  kind      String   @default("LINK") @db.VarChar(20)
+  attempts  Int      @default(0)
+  expiresAt DateTime @map("expires_at")
+  usedAt    DateTime? @map("used_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId, expiresAt])
+  @@map("password_reset_tokens")
+}
+
+model EmailNotification {
+  id            String    @id @default(cuid())
+  eventKey      String    @unique @db.VarChar(191) @map("event_key")
+  recipient     String    @db.VarChar(254)
+  subject       String    @db.VarChar(191)
+  text          String    @db.Text
+  html          String    @db.Text
+  attempts      Int       @default(0)
+  nextAttemptAt DateTime  @default(now()) @map("next_attempt_at")
+  lockedUntil   DateTime? @map("locked_until")
+  sentAt        DateTime? @map("sent_at")
+  lastErrorCode String?   @db.VarChar(80) @map("last_error_code")
+  createdAt     DateTime  @default(now()) @map("created_at")
+  updatedAt     DateTime  @updatedAt @map("updated_at")
+
+  @@index([sentAt, nextAttemptAt])
+  @@map("email_notifications")
 }
 
 model WeddingPackage {
@@ -226,12 +275,16 @@ model WeddingContract {
   longitude        Decimal?       @db.Decimal(10, 7)
   placeId          String?        @map("place_id")
   notes            String?        @db.Text
+  pricingVersion   Int            @default(1) @map("pricing_version")
   subtotal         Decimal        @db.Decimal(14, 2)
   totalAmount      Decimal        @db.Decimal(14, 2) @map("total_amount")
   depositRate      Decimal        @db.Decimal(5, 2) @map("deposit_rate")
   depositAmount    Decimal        @db.Decimal(14, 2) @map("deposit_amount")
   paidAmount       Decimal        @default(0) @db.Decimal(14, 2) @map("paid_amount")
   remainingAmount  Decimal        @db.Decimal(14, 2) @map("remaining_amount")
+  damageAmount     Decimal        @default(0) @db.Decimal(14, 2) @map("damage_amount")
+  handedOverAt     DateTime?      @map("handed_over_at")
+  settlement       Json?
   status           ContractStatus @default(PENDING_DEPOSIT)
   approvedAt       DateTime?      @map("approved_at")
   customer         User           @relation(fields: [customerId], references: [id])
@@ -350,6 +403,7 @@ model ContractPayment {
   paidAt            DateTime?       @map("paid_at")
   metadata          Json?
   contract          WeddingContract @relation(fields: [contractId], references: [id], onDelete: Cascade)
+  bankTransactions BankTransaction[]
   createdAt         DateTime        @default(now()) @map("created_at")
   updatedAt         DateTime        @updatedAt @map("updated_at")
 
@@ -399,6 +453,7 @@ model StaffAssignment {
   contract        WeddingContract  @relation(fields: [contractId], references: [id])
   staff           User             @relation(fields: [staffId], references: [id])
   staffRate       StaffRate        @relation(fields: [staffRateId], references: [id])
+  attendance      Attendance?
   photos          AssignmentPhoto[]
   damageReports   DamageReport[]
   createdAt       DateTime         @default(now()) @map("created_at")
@@ -489,11 +544,26 @@ model ChatbotMessage {
   role           ChatRole
   content        String              @db.Text
   media          Json?
+  clientRequestId String?            @map("client_request_id") @db.VarChar(64)
   conversation   ChatbotConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
   createdAt      DateTime            @default(now()) @map("created_at")
 
   @@index([conversationId, createdAt])
+  @@unique([conversationId, clientRequestId, role])
   @@map("chatbot_messages")
+}
+
+model WebsiteFaq {
+  id        String   @id @default(cuid())
+  question  String   @db.VarChar(500)
+  answer    String   @db.Text
+  isActive  Boolean  @default(true) @map("is_active")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  @@index([isActive, sortOrder])
+  @@map("website_faqs")
 }
 
 model ChatbotFaq {
@@ -502,6 +572,10 @@ model ChatbotFaq {
   answer    String   @db.Text
   keywords  String
   isActive  Boolean  @default(true) @map("is_active")
+  source    String?  @db.VarChar(500)
+  approvedAt DateTime? @map("approved_at")
+  effectiveFrom DateTime? @map("effective_from")
+  effectiveUntil DateTime? @map("effective_until")
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
@@ -557,4 +631,53 @@ model SupportRequest {
   @@index([status, createdAt])
   @@index([userId, createdAt])
   @@map("support_requests")
+}
+
+model SiteContent {
+  id        String          @id @default(cuid())
+  key       String          @unique
+  section   String
+  label     String
+  type      SiteContentType @default(TEXT)
+  value     String          @db.Text
+  altText   String?         @map("alt_text")
+  sortOrder Int             @default(0) @map("sort_order")
+  isActive  Boolean         @default(true) @map("is_active")
+  createdAt DateTime        @default(now()) @map("created_at")
+  updatedAt DateTime        @updatedAt @map("updated_at")
+
+  @@index([section, isActive, sortOrder])
+  @@map("site_contents")
+}
+
+model Attendance {
+  id              String @id @default(cuid())
+  assignmentId    String @unique @map("assignment_id")
+  workDate        DateTime @db.Date @map("work_date")
+  status          AttendanceStatus @default(PENDING)
+  reviewerId      String? @map("reviewer_id")
+  reviewedAt      DateTime? @map("reviewed_at")
+  rejectionReason String? @db.VarChar(1000) @map("rejection_reason")
+  assignment      StaffAssignment @relation(fields: [assignmentId], references: [id], onDelete: Restrict)
+  reviewer        User? @relation("AttendanceReviewer", fields: [reviewerId], references: [id], onDelete: Restrict)
+  createdAt       DateTime @default(now()) @map("created_at")
+  updatedAt       DateTime @updatedAt @map("updated_at")
+
+  @@index([workDate, status])
+  @@map("attendances")
+}
+
+model BankTransaction {
+  id                String @id @default(cuid())
+  providerReference String @unique @map("provider_reference")
+  provider          String
+  amount            Decimal? @db.Decimal(14, 2)
+  paymentId         String? @map("payment_id")
+  requiresReview    Boolean @default(false) @map("requires_review")
+  reviewReason      String? @db.VarChar(1000) @map("review_reason")
+  payload           Json
+  payment           ContractPayment? @relation(fields: [paymentId], references: [id], onDelete: Restrict)
+  createdAt         DateTime @default(now()) @map("created_at")
+  @@index([requiresReview, createdAt])
+  @@map("bank_transactions")
 }

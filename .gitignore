@@ -9,4 +9,19 @@ uploads/
 .DS_Store
 .idea/
 .vscode/
+tmp/
 backend/prisma/*.db
+.env.vps
+.env.vps.*
+!.env.vps.example
+deploy/certs/*
+!deploy/certs/.gitkeep
+backups/
+.env.docker
+.env.docker.*
+!.env.docker.example
+artifacts/
+transfer-vps/
+
+# Bản SQL cũ chứa dữ liệu tài khoản; dùng migrations/seed khi clone mới.
+/database/wedding_management_full.sql

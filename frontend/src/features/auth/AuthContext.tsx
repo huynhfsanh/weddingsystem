@@ -1,3 +1,4 @@
+import { useQueryClient } from "@tanstack/react-query";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
 import { api } from "@/lib/api";
 import type { Role, User } from "@/types";
@@ -27,9 +28,11 @@ const readUser = () => {
 };
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
+  const client = useQueryClient();
   const [user, setUser] = useState<User | null>(readUser);
   const [isInitializing, setIsInitializing] = useState(true);
   const persist = (data: { user: User; accessToken: string; refreshToken: string }) => {
+    client.clear();
     localStorage.setItem("user", JSON.stringify(data.user));
     localStorage.setItem("accessToken", data.accessToken);
     localStorage.setItem("refreshToken", data.refreshToken);
@@ -43,9 +46,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const refreshToken = localStorage.getItem("refreshToken");
     try { await api.post("/auth/logout", { refreshToken }); } finally {
       clearSession();
+      client.clear();
       setUser(null);
     }
   }, []);
+
+  useEffect(() => {
+    const expired = () => { client.clear(); setUser(null); };
+    window.addEventListener("session-expired", expired);
+    return () => window.removeEventListener("session-expired", expired);
+  }, [client]);
 
   useEffect(() => {
     const verifySession = async () => {

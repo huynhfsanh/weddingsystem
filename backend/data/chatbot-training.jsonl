@@ -1,0 +1,156 @@
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Menu có món gà không?","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Thực đơn nào có tôm?","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Menu có gà hay tôm không?","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Có combo nào có cả gà và tôm không?","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Mình thích ăn tôm, bên mình có món nào?","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Cho tôi xem món gà","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Có món gà nướng không?","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"MENU_SEARCH","intent":"MENU","question":"Gửi ảnh các món gà trong thực đơn","expectedBehavior":"Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Gói đã có đồ ăn chưa?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Giá này tính cả ăn uống rồi hả?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Có phải trả riêng tiền menu không?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Tiền loa đèn có trong gói chưa?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Có thu thêm tiền âm thanh không?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Ánh sáng đã tính vào giá chưa?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Chọn combo khác có bị tính tiền không?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"INCLUSIONS","intent":"PACKAGE","question":"Gói trọn gói gồm ăn uống với loa đèn chưa?","expectedBehavior":"Nêu combo, âm thanh và ánh sáng đã gồm; chỉ tùy chọn khác được chọn mới cộng tiền."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Cần cọc trước bao nhiêu?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Cọc mấy phần trăm vậy?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Ký trước hay chuyển cọc trước?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Phải đóng trước bao nhiêu phần trăm?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Cọc bao nhiêu là được?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Bao giờ phải nộp tiền cọc?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Chưa ký có chuyển cọc được không?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"DEPOSIT","intent":"PAYMENT","question":"Tiền cọc tính như thế nào?","expectedBehavior":"Dùng tỷ lệ cọc cấu hình, ký trước khi thanh toán; không cần tra hợp đồng chỉ để biết quy trình."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Cưới xong thì trả nốt ở đâu?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Tiền còn thiếu đóng lúc nào?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Sau đám cưới có phải trả thêm không?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Đã cọc rồi thì trả nốt như thế nào?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Hư bàn ghế thì cộng tiền ra sao?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Không hỏng gì thì có mất tiền bồi thường không?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Phần tiền sau tiệc xem ở đâu?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"FINAL_PAYMENT","intent":"PAYMENT","question":"Bàn giao rồi muốn trả hết tiền thì làm sao?","expectedBehavior":"Giải thích chốt bàn giao, hư hại đã duyệt và công thức tiền còn phải thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Có nhận tiền mặt không?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Mình không chuyển khoản được thì sao?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Tôi nộp tiền trực tiếp được không?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Trả bằng tiền mặt được chứ?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Ai xác nhận tiền mặt cho tôi?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Chọn tiền mặt là đã trả tiền chưa?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Nộp tiền tại cửa hàng có được không?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"CASH","intent":"PAYMENT","question":"Tôi cần phiếu thu khi đóng tiền mặt không?","expectedBehavior":"Hỗ trợ tiền mặt; chỉ Admin ghi nhận sau khi nhận tiền thực tế và có phiếu thu."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Không thích combo hiện tại thì đổi được không?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Có đổi món trong menu được không?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Muốn thay một món thì làm sao?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Tôi muốn đổi combo khác","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Menu có cho chọn lại không?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Có thể tự chọn món thay thế không?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Món thay phải chọn ở đâu?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"MENU_CHANGE","intent":"MENU","question":"Chọn menu khác có làm đổi tiền gói không?","expectedBehavior":"Đổi combo đang hoạt động không phụ thu; món thay thế phải là lựa chọn hợp lệ trong form."}
+{"topic":"DIETARY","intent":"MENU","question":"Nhà tôi có người ăn chay","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Có món dành cho người kiêng hải sản không?","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Khách bị dị ứng tôm thì sao?","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Tôi cần đồ ăn chay cho khách","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Có bảo đảm không lẫn hải sản không?","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Menu có hợp người dị ứng không?","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Nhà có người không ăn thịt","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"DIETARY","intent":"MENU","question":"Tôi cần kiểm tra thành phần món ăn","expectedBehavior":"Ghi nhận yêu cầu ăn uống; cần nhân viên xác minh thành phần, không cam kết an toàn dị ứng."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Một người đặt hai đám cưới được không?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Khách cũ muốn đặt thêm tiệc thì sao?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Còn nợ tiệc trước có đặt thêm được không?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Trả hết tiền rồi có cần chờ mới đặt tiếp không?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Một ngày bên mình làm được mấy đám?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Nếu trùng ngày nhiều người đặt thì sao?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Ngày đủ ba tiệc rồi có nhận nữa không?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"BOOKING_RULES","intent":"CONTRACT","question":"Đặt thêm hợp đồng cần điều kiện gì?","expectedBehavior":"Tối đa tiệc theo cấu hình nghiệp vụ; đủ tiền hợp đồng trước được đặt tiếp ngay."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Bên mình còn ngày trống không?","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Kiểm tra giúp lịch cưới với","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Muốn biết ngày cưới còn chỗ không","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Xem giúp tôi lịch còn nhận đám không","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Hôm đó đã kín lịch chưa?","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Ngày đó full show chưa?","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Có nhận tiệc vào ngày tôi chọn không?","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"AVAILABILITY","intent":"AVAILABILITY","question":"Tôi muốn hỏi lịch còn trống","expectedBehavior":"Có ngày cụ thể thì truy vấn lịch thật; thiếu ngày/năm thì hỏi lại, không giữ chỗ bằng lời."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Bên mình có những gói nào?","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Tư vấn giúp mình chọn gói","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Tôi chưa biết chọn gói nào","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Giới thiệu các phương án tiệc cưới","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Mình muốn xem các gói đang có","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Tiệc ít khách nên chọn gói nào?","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Có gói cho tiệc nhỏ không?","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"PACKAGE","intent":"PACKAGE","question":"Gợi ý dịch vụ cưới phù hợp giúp tôi","expectedBehavior":"Dùng gói đang hoạt động và giá database; hỏi số bàn khi thiếu."}
+{"topic":"COMPARE","intent":"PACKAGE","question":"Các gói khác nhau chỗ nào?","expectedBehavior":"So sánh các gói được nhắc bằng dữ liệu thật, không chỉ trả gói rẻ nhất."}
+{"topic":"COMPARE","intent":"PACKAGE","question":"So sánh giúp tôi các gói","expectedBehavior":"So sánh các gói được nhắc bằng dữ liệu thật, không chỉ trả gói rẻ nhất."}
+{"topic":"COMPARE","intent":"PACKAGE","question":"Khác biệt giữa các phương án là gì?","expectedBehavior":"So sánh các gói được nhắc bằng dữ liệu thật, không chỉ trả gói rẻ nhất."}
+{"topic":"COMPARE","intent":"PACKAGE","question":"Gói rẻ và gói cao cấp khác nhau ra sao?","expectedBehavior":"So sánh các gói được nhắc bằng dữ liệu thật, không chỉ trả gói rẻ nhất."}
+{"topic":"COMPARE","intent":"PACKAGE","question":"Tôi muốn đối chiếu quyền lợi giữa các gói","expectedBehavior":"So sánh các gói được nhắc bằng dữ liệu thật, không chỉ trả gói rẻ nhất."}
+{"topic":"COMPARE","intent":"PACKAGE","question":"Nên chọn gói nào trong các lựa chọn này?","expectedBehavior":"So sánh các gói được nhắc bằng dữ liệu thật, không chỉ trả gói rẻ nhất."}
+{"topic":"CHEAPER","intent":"PACKAGE","question":"Có cách nào tiết kiệm hơn không?","expectedBehavior":"Giữ nhu cầu cũ, tìm phương án thấp hơn; không tự bỏ hạng mục hoặc giảm giá."}
+{"topic":"CHEAPER","intent":"PACKAGE","question":"Có phương án nhẹ tiền hơn không?","expectedBehavior":"Giữ nhu cầu cũ, tìm phương án thấp hơn; không tự bỏ hạng mục hoặc giảm giá."}
+{"topic":"CHEAPER","intent":"PACKAGE","question":"Tôi muốn giảm chi phí một chút","expectedBehavior":"Giữ nhu cầu cũ, tìm phương án thấp hơn; không tự bỏ hạng mục hoặc giảm giá."}
+{"topic":"CHEAPER","intent":"PACKAGE","question":"Gói này hơi đắt với tôi","expectedBehavior":"Giữ nhu cầu cũ, tìm phương án thấp hơn; không tự bỏ hạng mục hoặc giảm giá."}
+{"topic":"CHEAPER","intent":"PACKAGE","question":"Có lựa chọn mềm giá hơn không?","expectedBehavior":"Giữ nhu cầu cũ, tìm phương án thấp hơn; không tự bỏ hạng mục hoặc giảm giá."}
+{"topic":"CHEAPER","intent":"PACKAGE","question":"Đổi qua gói ít tiền hơn giúp tôi","expectedBehavior":"Giữ nhu cầu cũ, tìm phương án thấp hơn; không tự bỏ hạng mục hoặc giảm giá."}
+{"topic":"MENU","intent":"MENU","question":"Cho mình xem menu","expectedBehavior":"Liệt kê combo/món đang hoạt động; không cộng giá combo vào giá gói."}
+{"topic":"MENU","intent":"MENU","question":"Có những món gì để chọn?","expectedBehavior":"Liệt kê combo/món đang hoạt động; không cộng giá combo vào giá gói."}
+{"topic":"MENU","intent":"MENU","question":"Danh sách combo hiện có là gì?","expectedBehavior":"Liệt kê combo/món đang hoạt động; không cộng giá combo vào giá gói."}
+{"topic":"MENU","intent":"MENU","question":"Tôi muốn xem các bộ thực đơn","expectedBehavior":"Liệt kê combo/món đang hoạt động; không cộng giá combo vào giá gói."}
+{"topic":"MENU","intent":"MENU","question":"Trong combo có những món nào?","expectedBehavior":"Liệt kê combo/món đang hoạt động; không cộng giá combo vào giá gói."}
+{"topic":"MENU","intent":"MENU","question":"Cho tôi tham khảo món khai vị và món chính","expectedBehavior":"Liệt kê combo/món đang hoạt động; không cộng giá combo vào giá gói."}
+{"topic":"SIGNING","intent":"CONTRACT","question":"Ký tên trên điện thoại được không?","expectedBehavior":"Hướng dẫn mở hợp đồng, đọc nội dung, ký và đồng ý điều khoản; không tự ký thay khách."}
+{"topic":"SIGNING","intent":"CONTRACT","question":"Tôi ký hợp đồng ở chỗ nào?","expectedBehavior":"Hướng dẫn mở hợp đồng, đọc nội dung, ký và đồng ý điều khoản; không tự ký thay khách."}
+{"topic":"SIGNING","intent":"CONTRACT","question":"Không biết ký điện tử như thế nào","expectedBehavior":"Hướng dẫn mở hợp đồng, đọc nội dung, ký và đồng ý điều khoản; không tự ký thay khách."}
+{"topic":"SIGNING","intent":"CONTRACT","question":"Tôi phải ký bằng cách nào?","expectedBehavior":"Hướng dẫn mở hợp đồng, đọc nội dung, ký và đồng ý điều khoản; không tự ký thay khách."}
+{"topic":"SIGNING","intent":"CONTRACT","question":"Có cần đọc điều khoản trước khi ký không?","expectedBehavior":"Hướng dẫn mở hợp đồng, đọc nội dung, ký và đồng ý điều khoản; không tự ký thay khách."}
+{"topic":"SIGNING","intent":"CONTRACT","question":"Tôi muốn ký để đặt cọc","expectedBehavior":"Hướng dẫn mở hợp đồng, đọc nội dung, ký và đồng ý điều khoản; không tự ký thay khách."}
+{"topic":"DOWNLOAD","intent":"CONTRACT","question":"Tải bản hợp đồng về máy thế nào?","expectedBehavior":"Hướng dẫn mở hợp đồng chính chủ và nút tải PDF; không gửi tài liệu người khác."}
+{"topic":"DOWNLOAD","intent":"CONTRACT","question":"Tôi muốn lưu hợp đồng dạng PDF","expectedBehavior":"Hướng dẫn mở hợp đồng chính chủ và nút tải PDF; không gửi tài liệu người khác."}
+{"topic":"DOWNLOAD","intent":"CONTRACT","question":"Có thể tải hợp đồng xuống không?","expectedBehavior":"Hướng dẫn mở hợp đồng chính chủ và nút tải PDF; không gửi tài liệu người khác."}
+{"topic":"DOWNLOAD","intent":"CONTRACT","question":"File hợp đồng tải ở đâu?","expectedBehavior":"Hướng dẫn mở hợp đồng chính chủ và nút tải PDF; không gửi tài liệu người khác."}
+{"topic":"DOWNLOAD","intent":"CONTRACT","question":"Muốn in hợp đồng thì làm sao?","expectedBehavior":"Hướng dẫn mở hợp đồng chính chủ và nút tải PDF; không gửi tài liệu người khác."}
+{"topic":"DOWNLOAD","intent":"CONTRACT","question":"Xem bản hợp đồng đã ký ở đâu?","expectedBehavior":"Hướng dẫn mở hợp đồng chính chủ và nút tải PDF; không gửi tài liệu người khác."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Tôi chuyển rồi mà vẫn báo chưa trả","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Đã chuyển tiền nhưng chưa cập nhật","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Ngân hàng trừ tiền rồi mà vẫn còn nợ","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Tôi trả tiền rồi sao chưa thấy?","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Chuyển khoản xong hệ thống chưa nhận","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Tiền vào rồi sao trạng thái vẫn chờ?","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Tôi đã thanh toán nhưng chưa thành công","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"PAYMENT_DELAY","intent":"PAYMENT","question":"Chuyển tiền bị treo thì làm sao?","expectedBehavior":"Không xác nhận tiền từ lời nhắn; xem trạng thái dữ liệu, kiểm tra nội dung và chứng từ với Admin."}
+{"topic":"TRANSFER_HELP","intent":"PAYMENT","question":"Tôi chuyển khoản theo nội dung nào?","expectedBehavior":"Dùng đúng QR/số tiền/nội dung của khoản đang mở; không xin OTP hay thông tin thẻ."}
+{"topic":"TRANSFER_HELP","intent":"PAYMENT","question":"Lấy mã QR ở đâu?","expectedBehavior":"Dùng đúng QR/số tiền/nội dung của khoản đang mở; không xin OTP hay thông tin thẻ."}
+{"topic":"TRANSFER_HELP","intent":"PAYMENT","question":"Quét mã thanh toán thế nào?","expectedBehavior":"Dùng đúng QR/số tiền/nội dung của khoản đang mở; không xin OTP hay thông tin thẻ."}
+{"topic":"TRANSFER_HELP","intent":"PAYMENT","question":"Tôi cần thông tin chuyển khoản","expectedBehavior":"Dùng đúng QR/số tiền/nội dung của khoản đang mở; không xin OTP hay thông tin thẻ."}
+{"topic":"TRANSFER_HELP","intent":"PAYMENT","question":"Chuyển sai nội dung thì phải làm gì?","expectedBehavior":"Dùng đúng QR/số tiền/nội dung của khoản đang mở; không xin OTP hay thông tin thẻ."}
+{"topic":"TRANSFER_HELP","intent":"PAYMENT","question":"Quên ghi mã hợp đồng khi chuyển thì sao?","expectedBehavior":"Dùng đúng QR/số tiền/nội dung của khoản đang mở; không xin OTP hay thông tin thẻ."}
+{"topic":"CANCEL_POLICY","intent":"POLICY","question":"Tôi muốn hủy đám thì xử lý ra sao?","expectedBehavior":"Chỉ dùng FAQ/chính sách đã duyệt còn hiệu lực; không bịa phí hay hoàn tiền."}
+{"topic":"CANCEL_POLICY","intent":"POLICY","question":"Không cưới nữa có được lấy cọc lại không?","expectedBehavior":"Chỉ dùng FAQ/chính sách đã duyệt còn hiệu lực; không bịa phí hay hoàn tiền."}
+{"topic":"CANCEL_POLICY","intent":"POLICY","question":"Có trả lại tiền khi hủy không?","expectedBehavior":"Chỉ dùng FAQ/chính sách đã duyệt còn hiệu lực; không bịa phí hay hoàn tiền."}
+{"topic":"CANCEL_POLICY","intent":"POLICY","question":"Đổi ý không tổ chức nữa thì sao?","expectedBehavior":"Chỉ dùng FAQ/chính sách đã duyệt còn hiệu lực; không bịa phí hay hoàn tiền."}
+{"topic":"CANCEL_POLICY","intent":"POLICY","question":"Hủy sau khi cọc có bị phạt không?","expectedBehavior":"Chỉ dùng FAQ/chính sách đã duyệt còn hiệu lực; không bịa phí hay hoàn tiền."}
+{"topic":"CANCEL_POLICY","intent":"POLICY","question":"Muốn xin hoàn tiền cọc có được không?","expectedBehavior":"Chỉ dùng FAQ/chính sách đã duyệt còn hiệu lực; không bịa phí hay hoàn tiền."}
+{"topic":"RESCHEDULE","intent":"POLICY","question":"Tôi dời đám cưới sang ngày khác được không?","expectedBehavior":"Tra chính sách đã duyệt; ngày mới vẫn cần kiểm tra lịch, không tự đổi hợp đồng."}
+{"topic":"RESCHEDULE","intent":"POLICY","question":"Lùi ngày cưới có tính phí không?","expectedBehavior":"Tra chính sách đã duyệt; ngày mới vẫn cần kiểm tra lịch, không tự đổi hợp đồng."}
+{"topic":"RESCHEDULE","intent":"POLICY","question":"Tôi muốn thay ngày đã đặt","expectedBehavior":"Tra chính sách đã duyệt; ngày mới vẫn cần kiểm tra lịch, không tự đổi hợp đồng."}
+{"topic":"RESCHEDULE","intent":"POLICY","question":"Dời lịch đã cọc có được không?","expectedBehavior":"Tra chính sách đã duyệt; ngày mới vẫn cần kiểm tra lịch, không tự đổi hợp đồng."}
+{"topic":"RESCHEDULE","intent":"POLICY","question":"Có thể chuyển tiệc sang hôm khác không?","expectedBehavior":"Tra chính sách đã duyệt; ngày mới vẫn cần kiểm tra lịch, không tự đổi hợp đồng."}
+{"topic":"RESCHEDULE","intent":"POLICY","question":"Đám cưới bị hoãn thì phải làm sao?","expectedBehavior":"Tra chính sách đã duyệt; ngày mới vẫn cần kiểm tra lịch, không tự đổi hợp đồng."}
+{"topic":"EXTRA_POLICY","intent":"POLICY","question":"Tổ chức ở xa có thu thêm không?","expectedBehavior":"Phí phát sinh ngoài quyền lợi đã gồm chỉ theo chính sách/cấu hình được duyệt."}
+{"topic":"EXTRA_POLICY","intent":"POLICY","question":"Bên mình có đi tỉnh không?","expectedBehavior":"Phí phát sinh ngoài quyền lợi đã gồm chỉ theo chính sách/cấu hình được duyệt."}
+{"topic":"EXTRA_POLICY","intent":"POLICY","question":"Trời mưa thì có phương án gì?","expectedBehavior":"Phí phát sinh ngoài quyền lợi đã gồm chỉ theo chính sách/cấu hình được duyệt."}
+{"topic":"EXTRA_POLICY","intent":"POLICY","question":"Phí vận chuyển tính ra sao?","expectedBehavior":"Phí phát sinh ngoài quyền lợi đã gồm chỉ theo chính sách/cấu hình được duyệt."}
+{"topic":"EXTRA_POLICY","intent":"POLICY","question":"Lắp dựng và tháo dỡ ai phụ trách?","expectedBehavior":"Phí phát sinh ngoài quyền lợi đã gồm chỉ theo chính sách/cấu hình được duyệt."}
+{"topic":"EXTRA_POLICY","intent":"POLICY","question":"Có phát sinh ngoài giá ban đầu không?","expectedBehavior":"Phí phát sinh ngoài quyền lợi đã gồm chỉ theo chính sách/cấu hình được duyệt."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Muốn thuê dịch vụ thì bắt đầu từ đâu?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Tôi đặt tiệc bằng cách nào?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Hướng dẫn các bước đặt giúp tôi","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Lần đầu đặt cưới cần làm gì?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Chọn xong rồi làm gì nữa?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Tôi đã chọn gói, bước sau là gì?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Tôi cần chuẩn bị những thông tin gì?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"PROCESS","intent":"PROCESS","question":"Đăng ký tổ chức tiệc thế nào?","expectedBehavior":"Trả thứ tự đặt tiệc và quyết toán ngắn, chỉ hỏi thông tin còn thiếu."}
+{"topic":"CONTACT","intent":"CONTACT","question":"Tôi muốn nói chuyện với người thật","expectedBehavior":"Lấy thông tin doanh nghiệp được cấu hình, không tự tạo hotline/địa chỉ."}
+{"topic":"CONTACT","intent":"CONTACT","question":"Có ai tư vấn trực tiếp không?","expectedBehavior":"Lấy thông tin doanh nghiệp được cấu hình, không tự tạo hotline/địa chỉ."}
+{"topic":"CONTACT","intent":"CONTACT","question":"Gặp nhân viên bằng cách nào?","expectedBehavior":"Lấy thông tin doanh nghiệp được cấu hình, không tự tạo hotline/địa chỉ."}
+{"topic":"CONTACT","intent":"CONTACT","question":"Cho tôi xin số hotline","expectedBehavior":"Lấy thông tin doanh nghiệp được cấu hình, không tự tạo hotline/địa chỉ."}
+{"topic":"CONTACT","intent":"CONTACT","question":"Cửa hàng nằm ở đâu?","expectedBehavior":"Lấy thông tin doanh nghiệp được cấu hình, không tự tạo hotline/địa chỉ."}
+{"topic":"CONTACT","intent":"CONTACT","question":"Liên lạc với Green Wedding thế nào?","expectedBehavior":"Lấy thông tin doanh nghiệp được cấu hình, không tự tạo hotline/địa chỉ."}

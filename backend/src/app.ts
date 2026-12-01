@@ -17,7 +17,8 @@ import { assignmentDamagesRouter, damagesRouter } from "./routes/damages.routes.
 import { staffRatesRouter } from "./routes/staff-rates.routes.js";
 import { chatbotRouter } from "./routes/chatbot.routes.js";
 import { faqsRouter } from "./routes/faqs.routes.js";
-import { payrollRouter } from "./routes/payroll.routes.js";
+import { websiteFaqsRouter } from "./routes/website-faqs.routes.js";
+import { attendanceRouter } from "./routes/attendance.routes.js";
 import { notificationsRouter } from "./routes/notifications.routes.js";
 import { auditRouter } from "./routes/audit.routes.js";
 import { mapsRouter } from "./routes/maps.routes.js";
@@ -25,6 +26,7 @@ import { dashboardRouter } from "./routes/dashboard.routes.js";
 import { systemRouter } from "./routes/system.routes.js";
 import { supportRouter } from "./routes/support.routes.js";
 import { menuRouter } from "./routes/menu.routes.js";
+import { siteContentRouter } from "./routes/site-content.routes.js";
 import { errorHandler, notFound } from "./middlewares/error-handler.js";
 
 export const app = express();
@@ -51,6 +53,7 @@ app.use("/api/auth", rateLimit({ windowMs: 15 * 60 * 1000, limit: env.NODE_ENV =
 
 app.get("/api/health", (_req, res) => res.json({ success: true, data: { status: "ok", timestamp: new Date().toISOString() } }));
 app.use("/api/config", systemRouter);
+app.use("/api/site-content", siteContentRouter);
 app.use("/api/support-requests", supportRouter);
 app.use("/api/packages", packagesRouter);
 app.use("/api/menu-combos", menuRouter);
@@ -68,8 +71,9 @@ app.use("/api/photos", photosRouter);
 app.use("/api/damages", damagesRouter);
 app.use("/api/staff-rates", staffRatesRouter);
 app.use("/api/chatbot/faqs", faqsRouter);
+app.use("/api/faqs", websiteFaqsRouter);
 app.use("/api/chatbot", chatbotRouter);
-app.use("/api/payroll", payrollRouter);
+app.use("/api/attendance", attendanceRouter);
 app.use("/api/notifications", notificationsRouter);
 app.use("/api/audit-logs", auditRouter);
 app.use("/api/maps", mapsRouter);
@@ -77,3 +81,5 @@ app.use("/api/admin/dashboard", dashboardRouter);
 
 app.use(notFound);
 app.use(errorHandler);
+
+export default app;

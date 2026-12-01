@@ -1,93 +1,97 @@
+name: green-wedding
 services:
   mysql:
     image: mysql:8.4
     restart: unless-stopped
+    command: ["--innodb-buffer-pool-size=512M", "--max-connections=80"]
+    mem_limit: 1g
     environment:
-      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-password}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Can dat MYSQL_ROOT_PASSWORD}
       MYSQL_DATABASE: ${MYSQL_DATABASE:-wedding_management}
+      MYSQL_USER: ${MYSQL_USER:-wedding_app}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:?Can dat MYSQL_PASSWORD}
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${MYSQL_ROOT_PASSWORD:-password}"]
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$${MYSQL_PASSWORD}\" mysql -u\"$${MYSQL_USER}\" -D\"$${MYSQL_DATABASE}\" -e 'SELECT 1' >/dev/null"]
       interval: 10s
       timeout: 5s
-      retries: 12
-
+      retries: 20
+      start_period: 30s
+    logging: &logs
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
   backend:
-    build:
-      context: .
-      dockerfile: backend/Dockerfile
+    image: green-wedding-backend:${IMAGE_TAG:-latest}
+    build: { context: ., dockerfile: backend/Dockerfile }
     restart: unless-stopped
+    mem_limit: 768m
     environment:
       NODE_ENV: production
       PORT: 4000
-      DATABASE_URL: mysql://root:${MYSQL_ROOT_PASSWORD:-password}@mysql:3306/${MYSQL_DATABASE:-wedding_management}
-      CLIENT_URL: ${CLIENT_URL:-http://localhost:8080}
-      JWT_SECRET: ${JWT_SECRET:-change-this-access-secret-before-production}
-      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-this-refresh-secret-before-production}
-      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-15m}
-      JWT_REFRESH_EXPIRES_IN: ${JWT_REFRESH_EXPIRES_IN:-7d}
+      NODE_OPTIONS: --max-old-space-size=512
+      DATABASE_URL: mysql://${MYSQL_USER:-wedding_app}:${MYSQL_PASSWORD:?Can dat MYSQL_PASSWORD}@mysql:3306/${MYSQL_DATABASE:-wedding_management}?connection_limit=8&pool_timeout=20
+      CLIENT_URL: ${CLIENT_URL:?Can dat domain HTTPS}
+      JWT_SECRET: ${JWT_SECRET:?Can dat JWT_SECRET}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?Can dat JWT_REFRESH_SECRET}
       OPENAI_API_KEY: ${OPENAI_API_KEY:-}
       OPENAI_MODEL: ${OPENAI_MODEL:-}
+      OPENAI_API_MODE: ${OPENAI_API_MODE:-auto}
+      OPENAI_BASE_URL: ${OPENAI_BASE_URL:-}
       OPENAI_TEMPERATURE: ${OPENAI_TEMPERATURE:-0.3}
       OPENAI_MAX_OUTPUT_TOKENS: ${OPENAI_MAX_OUTPUT_TOKENS:-800}
-      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
-      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
-      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
       GOOGLE_MAPS_SERVER_KEY: ${GOOGLE_MAPS_SERVER_KEY:-}
-      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
-      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
-      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
-      CASSO_API_KEY: ${CASSO_API_KEY:-}
-      CASSO_CLIENT_ID: ${CASSO_CLIENT_ID:-}
-      CASSO_CHECKSUM_KEY: ${CASSO_CHECKSUM_KEY:-}
       CASSO_WEBHOOK_SECRET: ${CASSO_WEBHOOK_SECRET:-}
-      CASSO_API_URL: ${CASSO_API_URL:-https://oauth.casso.vn/v2}
+      CASSO_WEBHOOK_VERSION: ${CASSO_WEBHOOK_VERSION:-legacy}
       CASSO_ACCOUNT_NUMBER: ${CASSO_ACCOUNT_NUMBER:-}
       CASSO_ACCOUNT_NAME: ${CASSO_ACCOUNT_NAME:-}
       CASSO_BANK_NAME: ${CASSO_BANK_NAME:-}
+      CASSO_BANK_BIN: ${CASSO_BANK_BIN:-}
+      CASSO_API_KEY: ${CASSO_API_KEY:-}
+      PAYOS_CLIENT_ID: ${PAYOS_CLIENT_ID:-}
+      PAYOS_API_KEY: ${PAYOS_API_KEY:-}
+      PAYOS_CHECKSUM_KEY: ${PAYOS_CHECKSUM_KEY:-}
       PAYMENT_WEBHOOK_URL: ${PAYMENT_WEBHOOK_URL:-}
       BUSINESS_NAME: ${BUSINESS_NAME:-Green Wedding}
-      BUSINESS_PHONE: ${BUSINESS_PHONE:-0799392717}
-      BUSINESS_EMAIL: ${BUSINESS_EMAIL:-hello@example.com}
-      BUSINESS_ADDRESS: ${BUSINESS_ADDRESS:-Điện Bàn Bắc, Đà Nẵng}
-      BUSINESS_REPRESENTATIVE: ${BUSINESS_REPRESENTATIVE:-Huỳnh Trần Sơn Sanh}
+      BUSINESS_PHONE: ${BUSINESS_PHONE:-}
+      BUSINESS_EMAIL: ${BUSINESS_EMAIL:-admin@example.com}
+      BUSINESS_ADDRESS: ${BUSINESS_ADDRESS:-}
+      BUSINESS_REPRESENTATIVE: ${BUSINESS_REPRESENTATIVE:-}
       DEFAULT_DEPOSIT_RATE: ${DEFAULT_DEPOSIT_RATE:-50}
-      DEFAULT_CAPACITY_PER_DAY: ${DEFAULT_CAPACITY_PER_DAY:-3}
-      DEFAULT_ASSIGNMENT_BUFFER_MINUTES: ${DEFAULT_ASSIGNMENT_BUFFER_MINUTES:-30}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_FROM: ${SMTP_FROM:-admin@example.com}
     volumes:
-      - uploads_data:/app/uploads
-    depends_on:
-      mysql:
-        condition: service_healthy
+      - uploads_data:/app/backend/uploads
+    depends_on: { mysql: { condition: service_healthy } }
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:4000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 15s
       timeout: 5s
-      retries: 10
-
+      retries: 12
+      start_period: 45s
+    logging: *logs
   frontend:
+    image: green-wedding-frontend:${IMAGE_TAG:-latest}
     build:
       context: .
       dockerfile: frontend/Dockerfile
-      args:
-        VITE_API_URL: /api
-        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+      args: { VITE_API_URL: /api, VITE_GOOGLE_MAPS_API_KEY: "${VITE_GOOGLE_MAPS_API_KEY:-}" }
     restart: unless-stopped
-
+    mem_limit: 128m
+    logging: *logs
   nginx:
-    image: nginx:1.27-alpine
+    image: nginx:stable-alpine
     restart: unless-stopped
-    ports:
-      - "8080:80"
+    mem_limit: 128m
+    ports: ["80:80", "443:443"]
     volumes:
       - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
-    depends_on:
-      backend:
-        condition: service_healthy
-      frontend:
-        condition: service_healthy
-
+      - ./deploy/certs:/etc/nginx/certs:ro
+    depends_on: { backend: { condition: service_healthy }, frontend: { condition: service_healthy } }
+    logging: *logs
 volumes:
   mysql_data:
   uploads_data:
