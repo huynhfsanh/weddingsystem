@@ -1,5 +1,5 @@
 import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
-import { Bell, BriefcaseBusiness, CalendarDays, CircleDollarSign, ClipboardList, FileImage, FileText, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, Package, Settings, ShieldCheck, TriangleAlert, UserRound, Users, UtensilsCrossed, X } from "lucide-react";
+import { Bell, BriefcaseBusiness, CalendarDays, CircleDollarSign, ClipboardList, FileImage, FileText, LayoutDashboard, LifeBuoy, LogOut, Menu, MessageCircle, Package, ShieldCheck, TriangleAlert, UserRound, Users, UtensilsCrossed, X } from "lucide-react";
 import { useState, type ComponentType } from "react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/features/auth/AuthContext";
@@ -34,7 +34,8 @@ const nav: Record<Role, NavSection[]> = {
     { label: "Hệ thống", items: [
       { to: "/admin/chatbot/faqs", label: "Kiến thức chatbot", icon: MessageCircle }, { to: "/admin/support-requests", label: "Hỗ trợ", icon: LifeBuoy },
       { to: "/admin/faqs", label: "Câu hỏi thường gặp", icon: FileText },
-      { to: "/admin/site-content", label: "Nội dung trang khách", icon: FileText }, { to: "/admin/settings", label: "Cấu hình", icon: Settings },
+      { to: "/admin/site-content", label: "Nội dung trang khách", icon: FileText },
+      { to: "/admin/settings", label: "Thông tin doanh nghiệp", icon: BriefcaseBusiness },
       { to: "/admin/audit-logs", label: "Nhật ký", icon: ShieldCheck },
       { to: "/admin/profile", label: "Hồ sơ", icon: UserRound },
     ] },

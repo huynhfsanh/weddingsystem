@@ -1,5 +1,27 @@
 # Tài liệu đầy đủ viết báo cáo đồ án Green Wedding bằng ChatGPT
 
+## Thông tin đơn vị Green Wedding được xác nhận ngày 02/12/2026
+
+| Thuộc tính | Giá trị |
+|---|---|
+| Tên đơn vị | Green Wedding |
+| Điện thoại | 0799392717 |
+| Email liên hệ | huynhsanh2k4@gmail.com |
+| Địa chỉ | Điện Bàn Bắc, Đà Nẵng |
+| Người đại diện | Huỳnh Trần Sơn Sanh |
+
+Các giá trị này tương ứng nhóm biến `BUSINESS_*`, dùng cho thông tin doanh nghiệp, tư vấn và hợp đồng/PDF. Cấu hình riêng, file mẫu và giá trị mặc định Docker Compose đã được đồng bộ; trang liên hệ và các thông tin tĩnh hiện có cũng đã được đối chiếu. Tài khoản đăng nhập quản trị là dữ liệu riêng, không tự đổi email tài khoản khi cập nhật email liên hệ doanh nghiệp.
+
+## Điều chỉnh giao diện Admin ngày 02/12/2026
+
+Trang `/admin/settings` và menu tương ứng được giữ lại với tên “Thông tin doanh nghiệp”, hiển thị tên đơn vị, số điện thoại, email liên hệ, địa chỉ và người đại diện bằng nhãn tiếng Việt. Phần “Tích hợp bên ngoài” và mô tả cấu hình kỹ thuật được ẩn khỏi giao diện Admin. Cấu hình và mã tích hợp chatbot, bản đồ, thanh toán vẫn giữ nguyên; API cấu hình công khai tiếp tục phục vụ các thành phần nghiệp vụ đang sử dụng. Quản lý nội dung trang khách tiếp tục dùng màn hình riêng.
+
+## Cập nhật webhook thanh toán ngày 02/12/2026
+
+Webhook payOS hiện dùng `https://greenwedding.ap.vn/api/payments/payos/webhook`. Đã cập nhật biến `PAYMENT_WEBHOOK_URL` trong các cấu hình riêng và cấu hình mẫu; cấu hình VPS dùng `CLIENT_URL=https://greenwedding.ap.vn`. Endpoint `/api/health` trên domain trả HTTP 200, API công khai báo payOS đang bật và payOS đã xác nhận đăng ký webhook mới thành công. Những mô tả tunnel cũ không truy cập được ở các mốc trước là lịch sử, không còn là địa chỉ webhook hiện tại.
+
+Việc xác nhận webhook không phải bằng chứng đã thực hiện một giao dịch ngân hàng mới xuyên suốt. Kết quả chuyển khoản thật cần được ghi nhận riêng khi thực hiện.
+
 ## Cập nhật mã nguồn và tài liệu ngày 01/12/2026
 
 Mã nguồn chỉ giữ tài liệu Markdown tổng hợp này; những phần hướng dẫn, hồ sơ, schema/ERD, use case, kiểm thử, API và triển khai ở dưới được đọc như các phần của cùng một tài liệu. Các tên file tài liệu cũ trong đoạn lịch sử không còn là đầu vào bắt buộc. Chức năng đóng gói Docker sử dụng file tổng hợp này.
@@ -180,7 +202,7 @@ Nhân sự trong phạm vi sử dụng gồm phân ca, ảnh, check-in/check-out
 | F15 | Chatbot | Tiếp nhận nhu cầu, tìm gói/món, trả lịch, hướng dẫn và tra cứu đúng phạm vi |
 | F16 | Nội dung | Admin sửa nội dung website; FAQ web tách khỏi kiến thức chatbot |
 | F17 | Hỗ trợ/thông báo | Gửi yêu cầu liên hệ, xử lý hỗ trợ và đọc thông báo trong ứng dụng |
-| F18 | Quản trị vận hành | Tổng quan tiền thu, nhật ký thao tác, trạng thái cấu hình và sao lưu |
+| F18 | Quản trị vận hành | Tổng quan tiền thu, thông tin doanh nghiệp và nhật ký thao tác; có công cụ sao lưu phía vận hành |
 
 ## 7. Yêu cầu phi chức năng và cách đánh giá
 
@@ -363,7 +385,7 @@ Trong lần kiểm tra cấu hình gần nhất ngày 01/12/2026, bản Docker t
 
 Return URL trên trình duyệt không đủ để chứng minh tiền đã về. Hệ thống phải dựa vào webhook đã xác thực hoặc dữ liệu lấy trực tiếp từ API nhà cung cấp.
 
-Các phép thử trước đã đọc được một đơn có sẵn ở trạng thái PAID. Chưa có một giao dịch chuyển tiền thật mới xuyên suốt ngân hàng/domain production được xác nhận trong bộ tài liệu. Tunnel webhook đang cấu hình không truy cập được ở lần kiểm tra gần nhất; cần HTTPS hoạt động và đăng ký webhook đúng địa chỉ để kiểm chứng cập nhật tự động.
+Các phép thử trước đã đọc được một đơn có sẵn ở trạng thái PAID. Chưa có một giao dịch chuyển tiền thật mới xuyên suốt ngân hàng/domain production được xác nhận trong bộ tài liệu. Ngày 02/12/2026, domain `greenwedding.ap.vn` đã được kiểm tra và payOS xác nhận đăng ký webhook tại `/api/payments/payos/webhook`; cần tiếp tục kiểm chứng cập nhật trạng thái qua một giao dịch thực tế có đối soát.
 
 ### 13.3. Tiền mặt
 
@@ -3537,7 +3559,7 @@ Dùng bốn giá trị khác nhau lần lượt cho `MYSQL_ROOT_PASSWORD`, `MYSQ
 
 `DATABASE_URL` được Compose dựng để kết nối service `mysql` trên cùng VPS. Compose đã truyền khóa payOS và SMTP vào backend. Ảnh tải mới lưu trong volume `uploads_data`, cần sao lưu cùng MySQL. Không cần dịch vụ lưu ảnh bên ngoài.
 
-Tệp `.env.vps` riêng trên máy đã chuẩn bị các khóa tích hợp và mật khẩu cơ sở dữ liệu; `CLIENT_URL` còn để trống đến khi có domain thật. Chuyển tệp này bằng SFTP riêng, đặt quyền 600 và không đưa vào Git, image hoặc bộ ZIP cấu hình công khai. Không tạo lại mật khẩu khi dùng volume MySQL đã có dữ liệu.
+Tệp `.env.vps` riêng trên máy đã chuẩn bị các khóa tích hợp và mật khẩu cơ sở dữ liệu; `CLIENT_URL` hiện dùng `https://greenwedding.ap.vn`, còn `PAYMENT_WEBHOOK_URL` dùng `https://greenwedding.ap.vn/api/payments/payos/webhook`. Chuyển tệp này bằng SFTP riêng, đặt quyền 600 và không đưa vào Git, image hoặc bộ ZIP cấu hình công khai. Không tạo lại mật khẩu khi dùng volume MySQL đã có dữ liệu.
 
 Sau khi domain HTTPS hoạt động, đăng ký webhook:
 
