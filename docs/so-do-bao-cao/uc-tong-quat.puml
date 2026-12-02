@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Khách truy cập" as Guest
+actor "Khách hàng" as Customer
+actor "Nhân viên" as Staff
+actor "Quản trị viên" as Admin
+actor "payOS" as PayOS
+actor "Máy chủ email" as Mail
+actor "API AI" as AI
+rectangle "HỆ THỐNG GREEN WEDDING" {
+ usecase "Xem gói cưới,\nthực đơn và nội dung" as View
+ usecase "Đăng ký, đăng nhập,\nkhôi phục mật khẩu" as Auth
+ usecase "Lập và theo dõi\nhợp đồng của mình" as Contract
+ usecase "Ký và tải\nhợp đồng PDF" as Sign
+ usecase "Thanh toán và\nxem công nợ" as Pay
+ usecase "Tư vấn chatbot" as Chat
+ usecase "Thực hiện ca, ảnh\nvà báo cáo hư hại" as Field
+ usecase "Gửi yêu cầu\nchấm công" as Attendance
+ usecase "Quản lý dịch vụ,\nnội dung, tài khoản" as Manage
+ usecase "Duyệt hợp đồng,\nphân ca và chấm công" as Operate
+ usecase "Đối soát, thu tiền,\nbàn giao và quyết toán" as Settle
+ usecase "Gửi OTP và\nthông báo email" as Email
+}
+Guest -- View
+Guest -- Auth
+Customer -- View
+Customer -- Contract
+Customer -- Sign
+Customer -- Pay
+Customer -- Chat
+Field -- Staff
+Attendance -- Staff
+Manage -- Admin
+Operate -- Admin
+Settle -- Admin
+Pay -- PayOS
+Email -- Mail
+Chat -- AI
+
+
+View -[hidden]right-> Field
+Auth -[hidden]right-> Attendance
+Contract -[hidden]right-> Manage
+Sign -[hidden]right-> Operate
+Pay -[hidden]right-> Settle
+Chat -[hidden]right-> Email
+@enduml

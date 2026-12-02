@@ -1,0 +1,52 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+top to bottom direction
+actor "Khách / nhân viên / quản trị" as U
+node "Thiết bị\nMáy tính / điện thoại" as Device {
+ artifact "Trình duyệt web" as Browser
+}
+cloud "Cloudflare\nDNS và HTTPS" as CF
+node "VPS Ubuntu Server 24.04 LTS\n2 vCPU, RAM 4 GB, SSD từ 30 GB" as VPS {
+ node "Docker Compose" {
+  node "Nginx reverse proxy" as Proxy
+  node "Frontend Nginx\nReact build tĩnh" as Front
+  node "Backend Node.js\nExpress REST API + email worker" as Back
+  database "MySQL 8.4" as DB
+  folder "mysql_data" as Data
+  folder "uploads_data" as Upload
+ }
+ Proxy --> Front : Trang và tài nguyên tĩnh
+ Proxy --> Back : /api và /uploads
+ Back --> DB : Prisma / mạng Docker
+ DB --> Data : Dữ liệu bền vững
+ Back --> Upload : Ảnh và chữ ký
+}
+cloud "payOS" as Pay
+cloud "SMTP" as SMTP
+cloud "API AI bên ngoài" as AI
+cloud "Google Maps API" as Maps
+actor "Người vận hành\nTermius" as Ops
+U --> Browser
+Browser --> CF : HTTPS greenwedding.ap.vn
+CF --> Proxy : Kết nối tới origin
+Back --> Pay : Tạo link / đồng bộ
+Pay --> CF : Webhook HTTPS có chữ ký
+Back --> SMTP : Gửi email
+Back --> AI : Yêu cầu tư vấn
+Browser --> Maps : Tính năng bản đồ khi cấu hình
+Ops --> VPS : SSH / SFTP\n(vận hành máy chủ)
+note bottom of DB
+  MySQL không công khai ra Internet.
+  Sao lưu cả database và uploads.
+end note
+@enduml

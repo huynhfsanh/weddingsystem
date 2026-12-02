@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Người sử dụng|
+start
+:Yêu cầu OTP bằng email tài khoản;
+|Hệ thống|
+:Trả thông báo chung;\nchỉ gửi mã nếu tài khoản / tần suất hợp lệ;
+|Người sử dụng|
+:Nhập OTP và mật khẩu mới;
+|Hệ thống|
+:Khóa tài khoản, tìm mã chưa dùng gần nhất;
+if (Có mã, còn hạn,\nchưa quá 5 lần thử?) then (Có)
+ if (Hash OTP khớp?) then (Có)
+  :Lưu hash mật khẩu mới;\nvô hiệu mã, tăng tokenVersion;
+  :Thu hồi refresh token, ghi audit;\ncommit;
+  |Người sử dụng|
+  :Đăng nhập bằng mật khẩu mới;
+ else (Không)
+  |Hệ thống|
+  :Tăng lượt sai;\nvô hiệu mã khi chạm giới hạn;
+  :Thông báo mã không hợp lệ;
+ endif
+else (Không)
+ :Thông báo hết hạn / không hợp lệ;\nyêu cầu mã mới;
+endif
+stop
+@enduml

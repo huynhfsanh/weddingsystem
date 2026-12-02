@@ -1,0 +1,53 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng" as C
+boundary "Trang thanh toán" as F
+control "Payments API" as A
+participant "payOS" as P
+database "MySQL" as D
+C -> F : Mở khoản cọc / khoản quyết toán
+F -> A : Yêu cầu QR / link cho khoản thu hợp lệ
+A -> D : Kiểm tra chính chủ, chữ ký, số còn thiếu
+A -> P : Tạo hoặc lấy payment link
+P --> A : Mã QR, số tiền và checkoutUrl
+A --> F : Dữ liệu để hiển thị
+F --> C : QR và thông tin chuyển khoản
+C -> P : Thực hiện thanh toán qua ngân hàng
+P -> A : POST /api/payments/payos/webhook
+activate A
+A -> A : Xác thực chữ ký và nội dung
+alt Thông báo không hợp lệ
+ A --> P : Từ chối theo kiểm tra
+else Đã xác thực
+ A -> D : Tìm providerReference
+ alt Chứng từ đã có
+  A --> P : Xác nhận, không cộng tiền lần hai
+ else Giao dịch mới
+  group Transaction đối soát
+   A -> D : Ghi BankTransaction
+   A -> D : Cập nhật khoản thu, tổng đã thu và còn thiếu
+   A -> D : Cập nhật đủ cọc khi đã ký; notification, audit, email outbox
+  end
+  A --> P : Xác nhận tiếp nhận
+ end
+end
+deactivate A
+opt Khách chọn kiểm tra trạng thái
+ F -> A : Yêu cầu đồng bộ khoản thu
+ A -> P : Lấy dữ liệu trực tiếp từ API payOS
+ P --> A : Trạng thái và các giao dịch
+ A -> D : Đối soát qua cùng service chống trùng
+ A --> F : Số tiền và trạng thái mới
+end
+@enduml

@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Quản trị viên" as A
+rectangle "Quản trị Green Wedding" {
+ usecase "Quản lý tài khoản,\nvai trò và trạng thái" as User
+ usecase "Quản lý gói cưới\nvà hạng mục trong gói" as Package
+ usecase "Quản lý combo\nvà món ăn" as Menu
+ usecase "Tải ảnh từ\nmáy tính / điện thoại" as Upload
+ usecase "Chỉnh nội dung\ntrang khách" as Content
+ usecase "Quản lý FAQ website" as Faq
+ usecase "Quản lý kiến thức\nchatbot" as Chat
+ usecase "Xử lý yêu cầu hỗ trợ" as Support
+ usecase "Xem tiền thu\nvà nhật ký thao tác" as Report
+ usecase "Xem thông tin\ndoanh nghiệp" as Business
+}
+A -- User
+A -- Package
+A -- Menu
+A -- Upload
+A -- Content
+A -- Faq
+A -- Chat
+A -- Support
+A -- Report
+A -- Business
+note bottom of Business
+  Ẩn trạng thái tích hợp kỹ thuật.
+  Không có màn hình sửa secret.
+end note
+@enduml

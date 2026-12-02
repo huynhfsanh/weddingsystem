@@ -1,0 +1,48 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Khách hàng" as C
+actor "Quản trị viên" as A
+actor "payOS" as P
+rectangle "Thanh toán Green Wedding" {
+ usecase "Xem công nợ\nvà lịch sử thu" as Debt
+ usecase "Tạo QR / link payOS" as QR
+ usecase "Đồng bộ trạng thái\ntừ API payOS" as Sync
+ usecase "Tiếp nhận webhook" as Hook
+ usecase "Xác thực thông báo" as Verify
+ usecase "Ghi nhận khoản thu\nkhông trùng lặp" as Receive
+ usecase "Xác nhận thu tiền mặt" as Cash
+ usecase "Xử lý giao dịch\ncần đối chiếu" as Review
+ usecase "Chốt bàn giao\nvà khoản còn lại" as Settle
+ usecase "Thông báo kết quả\ncho khách" as Notice
+}
+C -- Debt
+C -- QR
+C -- Sync
+P -- QR
+P -- Sync
+P -- Hook
+A -- Cash
+A -- Review
+A -- Settle
+Hook ..> Verify : <<include>>
+Hook ..> Receive : <<include>>
+Sync ..> Receive : <<include>>
+Cash ..> Receive : <<include>>
+Receive ..> Notice : <<include>>
+note bottom of Receive
+  Tiền điều kiện: thông tin giao dịch hợp lệ.
+  Giao dịch lỗi được lưu để đối chiếu,
+  chưa được cộng vào công nợ.
+end note
+@enduml

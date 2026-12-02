@@ -1,5 +1,9 @@
 # Tài liệu đầy đủ viết báo cáo đồ án Green Wedding bằng ChatGPT
 
+## Bổ sung nội dung và sơ đồ báo cáo ngày 02/12/2026
+
+Đã bổ sung lời mở đầu khoảng một trang A4 và bản giới thiệu mở rộng gồm tám mục. Bộ thiết kế chi tiết có 36 hình: 7 use case, 13 tuần tự, 7 hoạt động có làn trách nhiệm, 6 ERD và 3 hình kiến trúc/triển khai/trạng thái. Mỗi hình có ảnh SVG, mã PlantUML và thuyết minh, tham khảo hình thức tài liệu Word mẫu do sinh viên cung cấp. Schema và khai báo API được giữ để đối chiếu với mã nguồn.
+
 ## Thông tin đơn vị Green Wedding được xác nhận ngày 02/12/2026
 
 | Thuộc tính | Giá trị |
@@ -101,8 +105,86 @@ Không tải `.env`, `.env.docker`, `.env.vps`, SQL dữ liệu thật, bản sa
 
 Khi deploy hoặc chạy thử mới, ghi ngày/môi trường/kịch bản/kết quả và bằng chứng đã ẩn dữ liệu nhạy cảm. Cập nhật mục tương ứng, ví dụ “VPS đã chạy ngày …, URL …, thử webhook …”; không chỉ xóa dòng hạn chế để báo cáo trông hoàn chỉnh. Nếu quy tắc nghiệp vụ đổi, đối chiếu lại cả chương phân tích, thiết kế, giao diện và kiểm thử.
 
-Các sơ đồ Mermaid là mã để chuyển thành hình; font/cỡ hình và tách ERD nhiều bảng phải điều chỉnh theo mẫu trường. Kịch bản và bảng test không tự tạo ra ảnh màn hình hoặc bằng chứng thử thật.
+Bộ sơ đồ báo cáo chính dùng PlantUML và có ảnh SVG đi kèm theo hình thức UML trong mẫu Word; sơ đồ Mermaid tổng thể được giữ để đối chiếu dữ liệu. Font, cỡ hình và hướng trang phải điều chỉnh theo mẫu trường. Kịch bản và bảng test không tự tạo ra ảnh màn hình hoặc bằng chứng thử thật.
 
+
+---
+
+# Lời mở đầu dùng trong báo cáo
+
+Trong quá trình tổ chức một tiệc cưới, sự phối hợp giữa khách hàng và đơn vị cung cấp dịch vụ diễn ra qua nhiều giai đoạn, từ tìm hiểu gói cưới, lựa chọn thực đơn, thống nhất thời gian và địa điểm đến ký hợp đồng, đặt cọc, triển khai công việc và quyết toán sau tiệc. Mỗi giai đoạn đều phát sinh những thông tin cần được ghi nhận chính xác. Một thay đổi về số bàn, một khoản thanh toán chưa được đối chiếu hoặc một ca làm việc bị trùng lịch đều có thể ảnh hưởng đến các bước tiếp theo. Vì vậy, việc xây dựng công cụ quản lý tập trung có ý nghĩa thiết thực đối với hoạt động cung cấp dịch vụ tiệc cưới.
+
+Khi thông tin tư vấn, hợp đồng, lịch phục vụ và chứng từ thu tiền được lưu ở nhiều nơi, người phụ trách phải thực hiện nhiều thao tác để kiểm tra lại nội dung đã thỏa thuận. Khách hàng cũng cần một kênh theo dõi rõ ràng để biết mình đã chọn những dịch vụ nào, đã thanh toán bao nhiêu và còn những bước nào cần hoàn tất. Bài toán đặt ra không chỉ là giới thiệu các gói cưới trên website mà còn là kết nối quá trình phục vụ, bảo đảm tính nhất quán của dữ liệu và phân định trách nhiệm giữa khách hàng, nhân viên và người quản lý.
+
+Xuất phát từ nhu cầu đó, em thực hiện đề tài “Xây dựng website quản lý dịch vụ tiệc cưới Green Wedding tích hợp chatbot tư vấn”. Đề tài hướng đến một ứng dụng web hỗ trợ quá trình từ tư vấn ban đầu đến bàn giao sau tiệc. Khách hàng có thể tìm hiểu gói dịch vụ, lựa chọn combo thực đơn, lập hợp đồng, ký xác nhận và theo dõi thanh toán. Quản trị viên quản lý dịch vụ, duyệt hợp đồng, điều phối nhân viên, đối chiếu giao dịch và chốt quyết toán. Nhân viên tiếp nhận ca được giao, cập nhật ảnh hiện trường và báo cáo những vấn đề phát sinh trong quá trình thực hiện công việc.
+
+Trong quá trình xây dựng, đề tài chú trọng những quy tắc có ảnh hưởng trực tiếp đến tính đúng đắn của hệ thống. Giá gói đã bao gồm một combo thực đơn cùng âm thanh và ánh sáng; số tiệc nhận trong một ngày được giới hạn; khách hàng cần thanh toán đủ hợp đồng trước khi tạo hợp đồng mới. Các khoản thu được ghi nhận có tham chiếu để hạn chế cộng tiền trùng lặp. Sau tiệc, chi phí hư hại được xem xét và chỉ bổ sung vào công nợ khi chốt bàn giao, đồng thời giữ nguyên giá trị hợp đồng đã ký.
+
+Hệ thống được phát triển với React, TypeScript, Node.js, Express, Prisma và MySQL; Docker Compose được sử dụng để tổ chức triển khai trên VPS. Bên cạnh các chức năng quản lý, chatbot hỗ trợ tiếp nhận câu hỏi tiếng Việt, tìm gói theo nhu cầu, tìm món trong thực đơn và hướng dẫn những quy trình đã có. Chatbot kết hợp dữ liệu của ứng dụng với API AI bên ngoài trong phạm vi phù hợp, không thay thế quyết định xác nhận giao dịch hoặc khả năng nhận tiệc tại bước tạo hợp đồng.
+
+Thông qua đề tài, em vận dụng kiến thức về phân tích yêu cầu, mô hình hóa hệ thống, thiết kế cơ sở dữ liệu, lập trình web và kiểm thử phần mềm vào một bài toán có nhiều bước liên quan. Báo cáo trình bày cơ sở lựa chọn đề tài, các yêu cầu nghiệp vụ, thiết kế, quá trình xây dựng và kết quả kiểm chứng. Những giới hạn về phạm vi và những nội dung chưa có đủ bằng chứng vận hành được nêu rõ để làm cơ sở tiếp tục hoàn thiện hệ thống trong thời gian tới.
+
+Gợi ý dàn trang: phần trên được soạn để xấp xỉ một trang A4 khi dùng Times New Roman cỡ 13, giãn dòng khoảng 1,3 và lề theo quy định của trường. Số trang thực tế phụ thuộc mẫu Word; cần kiểm tra lại sau khi dàn trang. Đoạn hướng dẫn này không đưa vào lời mở đầu của bản nộp. Lời cảm ơn và lời cam đoan là các mục riêng, không tự thêm tên giảng viên hoặc số liệu khảo sát.
+
+# Chương 1. Giới thiệu đề tài — bản mở rộng
+
+## 1.1. Bối cảnh của bài toán
+
+Dịch vụ tiệc cưới có đặc điểm là nhiều công việc phải hoàn thành theo cùng một mốc thời gian đã thỏa thuận với khách hàng. Việc lựa chọn gói dịch vụ và thực đơn diễn ra trước ngày tổ chức; công tác chuẩn bị, lắp đặt và phân công nhân sự được thực hiện ở các giai đoạn tiếp theo; bàn giao và quyết toán thường diễn ra sau khi kết thúc công việc. Dữ liệu của một hợp đồng vì vậy không chỉ là tên khách hàng và giá tiền, mà còn bao gồm số bàn, lựa chọn món, địa điểm, lịch thực hiện, nhân viên phụ trách và các khoản đã thu.
+
+Các thông tin này có quan hệ chặt chẽ. Số bàn tác động đến giá trị dịch vụ; ngày tổ chức tác động đến khả năng tiếp nhận thêm tiệc; khoản cọc và chữ ký là điều kiện để hợp đồng đi tiếp; kết quả nghiệm thu và báo cáo hư hại tác động đến nghĩa vụ thanh toán cuối cùng. Khi thiết kế phần mềm, từng chức năng cần được đặt trong mối liên hệ với các bước trước và sau thay vì xây dựng thành những màn hình nhập liệu độc lập.
+
+Đề tài sử dụng Green Wedding làm bối cảnh xây dựng ứng dụng quản lý dịch vụ tiệc cưới. Các thông tin liên hệ và người đại diện đã được chủ dự án cung cấp nằm ở phần thông tin đơn vị trong tài liệu này. Tuy nhiên, báo cáo không sử dụng tên đơn vị để suy ra đã có một cuộc khảo sát thực địa, số nhân viên cụ thể, doanh thu hoặc quy mô kinh doanh nếu chưa có tài liệu chứng minh.
+
+## 1.2. Lý do chọn đề tài
+
+Lý do thứ nhất là nhu cầu liên kết giữa tư vấn và thực hiện dịch vụ. Khách hàng có thể bắt đầu bằng một câu hỏi ngắn về ngân sách hoặc món ăn, nhưng sau đó cần chuyển những lựa chọn đã thống nhất thành nội dung hợp đồng. Một hệ thống tập trung giúp khách tham khảo dữ liệu dịch vụ và tiếp tục thực hiện các bước đặt tiệc trên cùng một môi trường, đồng thời tạo điều kiện để người quản lý đối chiếu những thông tin đã được xác nhận.
+
+Lý do thứ hai là tính cần thiết của việc kiểm soát lịch và thanh toán. Hai khách cùng gửi yêu cầu vào một ngày có thể làm phát sinh tranh chấp suất phục vụ nếu chỉ kiểm tra ở giao diện. Tương tự, thông báo giao dịch được gửi lại có thể gây sai lệch công nợ nếu hệ thống không nhận diện được chứng từ trùng. Đây là những tình huống phù hợp để vận dụng giao dịch cơ sở dữ liệu, ràng buộc duy nhất và kiểm tra nghiệp vụ phía máy chủ.
+
+Lý do thứ ba là khả năng kết hợp phát triển web với tư vấn có hỗ trợ AI. Chatbot có thể giúp người dùng tiếp cận gói cưới, thực đơn và quy trình nhanh hơn, nhưng câu trả lời phải gắn với dữ liệu thật của ứng dụng. Việc xử lý cách nói phổ biến như “50k”, “50 nghìn”, “50 ngàn”, phân biệt “trở xuống” với “trở lên” và tìm combo có món khách yêu cầu tạo ra bài toán cụ thể để đánh giá chất lượng tư vấn.
+
+## 1.3. Phát biểu bài toán
+
+Hệ thống cần hỗ trợ ba nhóm người sử dụng chính là khách hàng, nhân viên và quản trị viên; đồng thời cung cấp thông tin công khai cho người chưa đăng nhập. Với khách hàng, bài toán là lựa chọn dịch vụ, tạo và ký hợp đồng, theo dõi các khoản thanh toán và tiếp cận thông tin tiến độ. Với nhân viên, bài toán là tiếp nhận công việc đúng phạm vi được giao và ghi nhận bằng chứng thực hiện. Với quản trị viên, bài toán là duy trì dữ liệu dịch vụ, kiểm soát hợp đồng, điều phối nhân sự và chốt nghĩa vụ tài chính sau tiệc.
+
+Đầu vào của hệ thống gồm thông tin tài khoản, dữ liệu gói và thực đơn, lựa chọn đặt tiệc, chữ ký, chứng từ giao dịch, ảnh hiện trường, yêu cầu chấm công và báo cáo hư hại. Đầu ra gồm hợp đồng có thể tải PDF, lịch công việc, trạng thái thanh toán, biên bản quyết toán, thông báo và nội dung tư vấn. Những đầu ra này phải được truy xuất theo đúng quyền của người sử dụng, không để một khách hàng hoặc nhân viên xem tùy ý dữ liệu của người khác.
+
+Các ràng buộc trọng tâm gồm tối đa ba tiệc trong một ngày; không cho khách tạo hợp đồng mới khi hợp đồng trước còn nghĩa vụ thanh toán; giá thực đơn, âm thanh và ánh sáng đã được tính trong gói; các khoản hư hại chỉ được cộng khi chốt bàn giao. Khi không có đủ dữ liệu, chatbot cần hỏi bổ sung hoặc nêu giới hạn, thay vì tự đưa ra mức phí, ưu đãi hay cam kết tiếp nhận.
+
+## 1.4. Mục tiêu của đề tài
+
+Mục tiêu tổng quát là xây dựng website hỗ trợ quản lý xuyên suốt quá trình cung cấp dịch vụ tiệc cưới, bảo đảm phân quyền và tính nhất quán giữa hợp đồng, lịch phục vụ và thanh toán. Đề tài đồng thời xây dựng trợ lý tư vấn dựa trên dữ liệu để hỗ trợ người dùng tìm hiểu dịch vụ và thực hiện các bước cần thiết.
+
+Về chức năng, hệ thống cần cung cấp nội dung giới thiệu, gói cưới, thực đơn và FAQ website; cho phép đăng ký, đăng nhập, cập nhật hồ sơ và khôi phục mật khẩu bằng OTP email; hỗ trợ tạo hợp đồng, ghi nhận chữ ký ảnh và tải PDF. Các chức năng thanh toán cần hỗ trợ QR/link payOS, ghi nhận tiền mặt bởi quản trị viên và phản ánh số đã thu, số còn thiếu theo từng hợp đồng.
+
+Về vận hành, hệ thống cần quản lý phân công, ảnh trước và sau thi công, check-in/check-out, yêu cầu chấm công, báo cáo hư hại và bàn giao. Về tư vấn, chatbot cần hiểu các cách diễn đạt tiếng Việt phổ biến, duy trì ngữ cảnh phù hợp và trả lời theo dữ liệu dịch vụ. Về kỹ thuật, ứng dụng cần có cấu hình triển khai, cơ chế lưu trữ bền vững và kiểm thử cho các nhánh nghiệp vụ quan trọng.
+
+## 1.5. Đối tượng và phạm vi nghiên cứu
+
+Đối tượng nghiên cứu là quy trình quản lý dịch vụ tiệc cưới và các kỹ thuật xây dựng ứng dụng web có phân quyền, truy cập cơ sở dữ liệu quan hệ, tích hợp thanh toán và hỗ trợ tư vấn bằng API AI. Phạm vi phần mềm phục vụ một đơn vị Green Wedding, sử dụng một cơ sở dữ liệu tập trung và ba vai trò tài khoản. Hệ thống không được mô tả như nền tảng nhiều doanh nghiệp hoặc nhiều chi nhánh khi chưa có chức năng tương ứng.
+
+Phạm vi nghiệp vụ tập trung vào gói cưới, lựa chọn combo thực đơn, hợp đồng, đặt cọc, các lần thu, phân công, ảnh hiện trường, chấm công, hư hại và quyết toán. Các nội dung quản lý kho nguyên liệu, điều hành bếp, bố trí khách mời theo bàn, điều xe và trả lương đầy đủ không thuộc phạm vi đã hoàn thiện. Chữ ký ảnh và hash nội dung được trình bày đúng bản chất, không thay thế mô tả về chứng thư chữ ký số.
+
+Phạm vi triển khai gồm frontend, backend và MySQL trên cùng VPS sử dụng Docker Compose. API AI và SMTP là dịch vụ bên ngoài; mô hình AI không chạy trên VPS. Cấu hình domain, HTTPS và webhook cần được đối chiếu với môi trường vận hành; việc có mã cấu hình không đồng nghĩa mọi kết nối đã được nghiệm thu.
+
+## 1.6. Phương pháp thực hiện
+
+Đề tài bắt đầu bằng việc phân tích các bước nghiệp vụ và xác định tác nhân, dữ liệu, điều kiện thực hiện cùng những ngoại lệ có thể phát sinh. Các yêu cầu được mô hình hóa bằng use case, biểu đồ tuần tự, biểu đồ hoạt động, biểu đồ trạng thái và mô hình dữ liệu. Mỗi sơ đồ phải có phần thuyết minh và liên hệ với các chức năng đã xây dựng.
+
+Trong thiết kế và cài đặt, frontend phụ trách tương tác người dùng; backend phụ trách kiểm tra quyền, kiểm tra đầu vào và xử lý quy tắc nghiệp vụ; Prisma và MySQL đảm nhiệm truy cập và lưu trữ dữ liệu. Các lựa chọn quan trọng tại thời điểm đặt được lưu lại để phục vụ đối chiếu. Các phép thử tập trung vào nhánh thành công, sai đầu vào, sai quyền, gửi trùng, xung đột dữ liệu và những điều kiện chưa đủ để chuyển bước.
+
+Đánh giá kết quả dựa trên chức năng thực hiện được và bằng chứng kiểm thử có thật. Báo cáo phân biệt kiểm thử tự động, thử nghiệm trong môi trường cô lập, kiểm tra kết nối dịch vụ, người dùng xác nhận nhận email và giao dịch tài chính thực tế. Không tự chuyển một kịch bản dự kiến thành kết quả đã đạt hoặc suy ra hiệu quả kinh doanh từ số lượng bài kiểm thử.
+
+## 1.7. Ý nghĩa và đóng góp của đề tài
+
+Về mặt ứng dụng, đề tài xây dựng một luồng dữ liệu liên kết từ nhu cầu đặt tiệc đến nghĩa vụ thanh toán sau bàn giao. Khách hàng có nơi theo dõi hợp đồng và công nợ; nhân viên có phạm vi công việc rõ ràng; quản trị viên có công cụ đối chiếu tình trạng dịch vụ, công việc và khoản thu. Giá trị này được trình bày như khả năng phần mềm cung cấp, không quy đổi thành tỷ lệ tiết kiệm thời gian nếu chưa đo thực tế.
+
+Về mặt học tập, đề tài giúp vận dụng các kỹ thuật thiết kế cơ sở dữ liệu, xác thực, phân quyền, xử lý transaction, tích hợp webhook, lưu trữ ảnh và tổ chức triển khai. Phần chatbot tạo điều kiện phân tích khác biệt giữa câu trả lời có vẻ tự nhiên và câu trả lời đúng dữ liệu, đúng câu hỏi, đúng phạm vi. Những giới hạn được ghi nhận làm cơ sở xác định hướng phát triển tiếp theo.
+
+## 1.8. Cấu trúc báo cáo
+
+Báo cáo có thể tổ chức thành sáu chương: tổng quan đề tài; cơ sở lý thuyết và công nghệ; phân tích yêu cầu; thiết kế hệ thống; xây dựng và kiểm thử; kết luận và hướng phát triển. Trong trường hợp mẫu của trường gộp phân tích với thiết kế, có thể đổi số chương và số hình nhưng giữ nguyên nội dung nghiệp vụ. Các sơ đồ chi tiết trong phần bổ sung bên dưới là nguồn để đưa vào chương phân tích và thiết kế, không sao chép sơ đồ khách sạn từ tài liệu tham khảo.
 
 ---
 
@@ -455,7 +537,7 @@ Quên mật khẩu sử dụng OTP sáu số hiệu lực 10 phút, gửi lại 
 
 Email ký hợp đồng và nhận tiền sử dụng bảng EmailNotification. Thông tin cần gửi được lưu cùng transaction nghiệp vụ; worker kiểm tra mỗi 30 giây, khóa lượt xử lý và thử tối đa năm lần theo lịch chờ. Event key duy nhất ngăn tạo lại cùng thông báo nghiệp vụ. Đây không phải bảo đảm SMTP chỉ giao thư đúng một lần trong mọi sự cố, ví dụ SMTP đã nhận nhưng tiến trình chết trước khi ghi sentAt.
 
-OTP gửi trực tiếp qua SMTP, không lưu mã thô trong hàng đợi thông báo dài hạn. SMTP đã xác thực và chấp nhận thư thử gửi tới email cấu hình trong lần tích hợp trước; SMTP chấp nhận chưa chứng minh thư đã vào Inbox. Chưa đo tỷ lệ giao thư hoặc tỷ lệ thư rác.
+OTP gửi trực tiếp qua SMTP, không lưu mã thô trong hàng đợi thông báo dài hạn. Ngày 02/12/2026, người dùng đã xác nhận nhận OTP yêu cầu từ website online và nhận đủ hai email thử cho mẫu hợp đồng đã ký / xác nhận thanh toán. Hai thư mẫu không phát sinh hợp đồng hay giao dịch tiền thật; chưa dùng kết quả này để kết luận một lần ký và thanh toán thực tế mới trên VPS đã chạy xuyên suốt. Chưa đo tỷ lệ giao thư hoặc tỷ lệ thư rác.
 
 ## 16. Ảnh, PDF và nội dung
 
@@ -643,7 +725,7 @@ Hãy lập đề cương chi tiết đến cấp 3, nêu mục đích của từ
 ## 4. Viết chương 1 Tổng quan
 
 ```text
-Hãy viết chương 1 theo đề cương đã thống nhất: bối cảnh, lý do chọn đề tài, bài toán, mục tiêu tổng quát/cụ thể, đối tượng, phạm vi, phương pháp thực hiện và bố cục báo cáo.
+Dựa trên bản “Chương 1. Giới thiệu đề tài — bản mở rộng” trong tài liệu này, biên tập chương 1 theo đề cương đã thống nhất, giữ đủ tám mục và phát triển thành các đoạn giải thích có chiều sâu. Không rút toàn bộ giới thiệu về vài đoạn tóm tắt; không tự thêm số liệu khảo sát, doanh thu hoặc hiệu quả định lượng.
 
 Dùng mô tả nhu cầu nghiệp vụ trong hồ sơ Green Wedding. Không biến phân tích nhu cầu thành một cuộc khảo sát đã diễn ra. Làm rõ đây là quản lý dịch vụ tiệc cưới theo gói/hợp đồng/nhân viên, không phải quản lý toàn bộ nhà hàng, kho hay khách mời. Trình bày thành đoạn văn có liên kết và dùng danh sách khi cần.
 ```
@@ -719,15 +801,15 @@ Chỉ ghi Đạt cho điều đã có kết quả. Các ca ngân hàng/domain/đ
 ## 12. Soạn sơ đồ và thuyết minh
 
 ```text
-Dùng các sơ đồ mẫu và schema để tạo hoặc điều chỉnh Mermaid: kiến trúc, ERD, use case, trạng thái hợp đồng, trình tự đặt tiệc, QR/webhook, OTP và quyết toán.
+Dùng bộ sơ đồ PlantUML chi tiết và schema trong tài liệu làm nguồn. Giữ đúng hình thức của mẫu Word: use case actor/hình elip, tuần tự có lifeline/activation/alt, hoạt động có swimlane và ERD có khóa/quan hệ. Mỗi hình đã có mã PlantUML để dựng lại; không thay use case UML bằng flowchart Mermaid.
 
-Với mỗi sơ đồ, giải thích tác nhân, dữ liệu, điều kiện và nhánh lỗi. Nếu dựng sơ đồ use case bằng flowchart Mermaid, ghi đây là minh họa chức năng và chuyển sang ký pháp UML use case đúng khi trường yêu cầu; không gọi flowchart là UML chuẩn. Không biến mọi enum thành một đường đi trạng thái bắt buộc nếu source không quy định như vậy.
+Với mỗi sơ đồ, giải thích tác nhân, dữ liệu, điều kiện, nhánh lỗi, transaction và nguồn mã đối chiếu. Giữ chú thích hình, tách hình dày thành nhiều trang thay vì giảm chữ quá nhỏ. Không biến mọi enum thành một đường đi trạng thái bắt buộc nếu source không quy định như vậy.
 ```
 
 ## 13. Soạn tóm tắt và nội dung đầu báo cáo
 
 ```text
-Hãy viết Tóm tắt, từ khóa và Abstract phù hợp nội dung báo cáo đã hoàn chỉnh. Không thêm kết quả mới vào tóm tắt. Đề xuất danh mục từ viết tắt, bảng và hình theo đúng nội dung đã xuất hiện.
+Sử dụng bản “Lời mở đầu dùng trong báo cáo” đã soạn ở đầu tài liệu, chỉ điều chỉnh để vừa khoảng một trang A4 theo mẫu trường; giữ tách biệt với lời cảm ơn và tóm tắt. Hãy viết Tóm tắt, từ khóa và Abstract phù hợp nội dung báo cáo đã hoàn chỉnh. Không thêm kết quả mới vào tóm tắt. Đề xuất danh mục từ viết tắt, bảng và hình theo đúng nội dung đã xuất hiện.
 
 Lời cảm ơn và lời cam đoan chỉ tạo bản nháp để tôi tự xác nhận, không tự nói đã nhận hướng dẫn từ một người chưa có thông tin hoặc đã thực hiện khảo sát/thí nghiệm không có bằng chứng. Thông tin bìa giữ chỗ chưa biết rõ.
 ```
@@ -2841,138 +2923,2523 @@ Ma trận là bản tóm tắt; endpoint và kiểm tra quyền đối tượng 
 - **Ngoại lệ:** câu hỏi mơ hồ yêu cầu làm rõ; không tìm được món nói rõ thiếu; thiếu chính sách không tự đặt mức hoàn; thiếu thành phần không cam kết dị ứng; mất AI chuyển nhánh dự phòng; tra dữ liệu người khác bị từ chối.
 - **Hậu điều kiện:** không tự tạo/hủy hợp đồng, ghi tiền, giữ ngày hoặc giảm giá. requestId giúp xử lý gửi lại an toàn.
 
-## 4. Sơ đồ kiến trúc và chức năng
+## 4. Bộ sơ đồ chi tiết theo cách trình bày tài liệu Word mẫu
 
-### 4.1. Kiến trúc chạy trên VPS dự kiến
+Bộ hình được xây dựng riêng cho Green Wedding, tham khảo hình thức từ `NguyenNhuY_2251220147.docx`: use case có tác nhân hình người và chức năng hình elip; tuần tự có đường sống, thanh kích hoạt, thông điệp đánh số và khung điều kiện; hoạt động có làn trách nhiệm, điểm bắt đầu/kết thúc và nút quyết định. ERD trình bày dạng bảng có trường và đầu nối quan hệ. Không sao chép chức năng đặt/trả phòng hoặc dữ liệu cá nhân từ mẫu.
 
-```mermaid
-flowchart LR
-    Browser["Trình duyệt khách, nhân viên, Admin"] --> CF["Cloudflare DNS và HTTPS"]
-    CF --> Nginx["Nginx reverse proxy trên VPS"]
-    subgraph VPS["VPS Ubuntu và Docker Compose"]
-      Nginx --> Frontend["Frontend React build tĩnh"]
-      Nginx --> Backend["Backend Express REST API"]
-      Backend --> DB[("MySQL và volume dữ liệu")]
-      Backend --> Uploads[("Volume uploads")]
-    end
-    Backend --> PayOS["payOS API"]
-    PayOS -->|"Webhook HTTPS có chữ ký"| Nginx
-    Backend --> SMTP["SMTP gửi email"]
-    Backend --> AI["API AI bên ngoài"]
-    AdminOps["Người vận hành và Termius"] -->|"SSH và SFTP"| VPS
+Hình dùng nền trắng, nét đen và chữ rõ để đưa vào báo cáo. Mỗi mục có ảnh SVG có thể phóng to, mã PlantUML đầy đủ để dựng lại, thuyết minh và nguồn mã đối chiếu. Khi tải tài liệu vào ChatGPT, các khối PlantUML vẫn giữ toàn bộ nội dung hình dù không tải kèm thư mục ảnh. Để xem hình ngay trong Markdown hoặc chèn ảnh vào Word, giữ thư mục `so-do-bao-cao` cạnh tài liệu.
+
+Quy ước UML: đường liền actor–use case biểu thị tương tác; `<<include>>` đi từ chức năng sử dụng đến chức năng bắt buộc được sử dụng; `<<extend>>` đi từ nhánh mở rộng đến chức năng gốc và kèm điều kiện. Đăng nhập là tiền điều kiện của các chức năng riêng tư, không vẽ include đăng nhập từ mọi use case. Nhánh lỗi và ràng buộc trong hình phải đọc cùng phần đặc tả use case và source.
+
+Số hình dưới đây là nhãn tạm của bộ thiết kế. Khi dàn trang Word theo mẫu trường, dùng Caption tự động theo chương và tạo danh mục hình; không gõ cố định số trang tham chiếu.
+
+| Hình | Loại | Nội dung |
+|---|---|---|
+| Hình SĐ-01 | Use case | Use case tổng quát hệ thống Green Wedding |
+| Hình SĐ-02 | Use case | Use case tài khoản và khôi phục mật khẩu |
+| Hình SĐ-03 | Use case | Use case lập, ký và theo dõi hợp đồng |
+| Hình SĐ-04 | Use case | Use case thanh toán và quyết toán |
+| Hình SĐ-05 | Use case | Use case điều phối, hiện trường và chấm công |
+| Hình SĐ-06 | Use case | Use case tư vấn chatbot dựa trên dữ liệu |
+| Hình SĐ-07 | Use case | Use case quản trị dịch vụ và nội dung |
+| Hình SĐ-08 | Tuần tự | Tuần tự đăng nhập và phân quyền |
+| Hình SĐ-09 | Tuần tự | Tuần tự đăng ký tài khoản khách hàng |
+| Hình SĐ-10 | Tuần tự | Tuần tự gửi OTP và đặt lại mật khẩu |
+| Hình SĐ-11 | Tuần tự | Tuần tự tạo hợp đồng và kiểm soát đặt đồng thời |
+| Hình SĐ-12 | Tuần tự | Tuần tự ký hợp đồng và xếp email thông báo |
+| Hình SĐ-13 | Tuần tự | Tuần tự tải hợp đồng PDF |
+| Hình SĐ-14 | Tuần tự | Tuần tự QR, webhook payOS và đối soát |
+| Hình SĐ-15 | Tuần tự | Tuần tự xác nhận tiền mặt |
+| Hình SĐ-16 | Tuần tự | Tuần tự phân công và kiểm tra xung đột ca |
+| Hình SĐ-17 | Tuần tự | Tuần tự ảnh hiện trường, check-in và check-out |
+| Hình SĐ-18 | Tuần tự | Tuần tự bàn giao, hư hại và tạo khoản còn lại |
+| Hình SĐ-19 | Tuần tự | Tuần tự chatbot hiểu nhu cầu và truy xuất dữ liệu |
+| Hình SĐ-20 | Tuần tự | Tuần tự email outbox và thử gửi lại |
+| Hình SĐ-21 | Hoạt động | Hoạt động đặt tiệc theo làn khách hàng và hệ thống |
+| Hình SĐ-22 | Hoạt động | Hoạt động ghi nhận đủ, thiếu, dư và giao dịch trùng |
+| Hình SĐ-23 | Hoạt động | Hoạt động nghiệm thu và quyết toán cuối |
+| Hình SĐ-24 | Hoạt động | Hoạt động kiểm tra OTP và đổi mật khẩu |
+| Hình SĐ-25 | Hoạt động | Hoạt động phân luồng câu hỏi chatbot |
+| Hình SĐ-26 | Hoạt động | Hoạt động thực hiện ca và báo cáo hư hại |
+| Hình SĐ-27 | Hoạt động | Hoạt động gửi và duyệt chấm công độc lập |
+| Hình SĐ-28 | ERD | ERD tài khoản, phiên và email |
+| Hình SĐ-29 | ERD | ERD gói cưới, hạng mục và thực đơn |
+| Hình SĐ-30 | ERD | ERD hợp đồng, chữ ký và lựa chọn tại thời điểm đặt |
+| Hình SĐ-31 | ERD | ERD khoản thu, chứng từ và dữ liệu nhận tiệc |
+| Hình SĐ-32 | ERD | ERD ca làm, ảnh, chấm công và hư hại |
+| Hình SĐ-33 | ERD | ERD hội thoại, kiến thức, FAQ và nội dung |
+| Hình SĐ-34 | Kiến trúc | Kiến trúc thành phần ứng dụng |
+| Hình SĐ-35 | Triển khai | Triển khai Docker trên VPS và các kết nối ngoài |
+| Hình SĐ-36 | Trạng thái | Trạng thái hợp đồng và điều kiện chuyển |
+
+### 4.1. Use case tổng quát hệ thống Green Wedding
+
+![Hình SĐ-01. Use case tổng quát hệ thống Green Wedding](so-do-bao-cao/uc-tong-quat.svg)
+
+*Hình SĐ-01. Use case tổng quát hệ thống Green Wedding.*
+
+**Thuyết minh:** Tác nhân được đặt ngoài biên hệ thống; các chức năng chính nằm trong hình elip. Khách truy cập chỉ dùng nội dung công khai và chức năng tài khoản. Chatbot trong mã hiện hành cần đăng nhập. Các dịch vụ payOS, SMTP và AI là tác nhân hỗ trợ, không có quyền quản trị hệ thống.
+
+**Nguồn đối chiếu:** frontend/src/App.tsx; backend/src/routes/chatbot.routes.ts; backend/src/middlewares/auth.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Khách truy cập" as Guest
+actor "Khách hàng" as Customer
+actor "Nhân viên" as Staff
+actor "Quản trị viên" as Admin
+actor "payOS" as PayOS
+actor "Máy chủ email" as Mail
+actor "API AI" as AI
+rectangle "HỆ THỐNG GREEN WEDDING" {
+ usecase "Xem gói cưới,\nthực đơn và nội dung" as View
+ usecase "Đăng ký, đăng nhập,\nkhôi phục mật khẩu" as Auth
+ usecase "Lập và theo dõi\nhợp đồng của mình" as Contract
+ usecase "Ký và tải\nhợp đồng PDF" as Sign
+ usecase "Thanh toán và\nxem công nợ" as Pay
+ usecase "Tư vấn chatbot" as Chat
+ usecase "Thực hiện ca, ảnh\nvà báo cáo hư hại" as Field
+ usecase "Gửi yêu cầu\nchấm công" as Attendance
+ usecase "Quản lý dịch vụ,\nnội dung, tài khoản" as Manage
+ usecase "Duyệt hợp đồng,\nphân ca và chấm công" as Operate
+ usecase "Đối soát, thu tiền,\nbàn giao và quyết toán" as Settle
+ usecase "Gửi OTP và\nthông báo email" as Email
+}
+Guest -- View
+Guest -- Auth
+Customer -- View
+Customer -- Contract
+Customer -- Sign
+Customer -- Pay
+Customer -- Chat
+Field -- Staff
+Attendance -- Staff
+Manage -- Admin
+Operate -- Admin
+Settle -- Admin
+Pay -- PayOS
+Email -- Mail
+Chat -- AI
+
+
+View -[hidden]right-> Field
+Auth -[hidden]right-> Attendance
+Contract -[hidden]right-> Manage
+Sign -[hidden]right-> Operate
+Pay -[hidden]right-> Settle
+Chat -[hidden]right-> Email
+@enduml
 ```
 
-Sơ đồ thể hiện thiết kế triển khai. Không viết rằng mọi đường kết nối đã nghiệm thu trên domain/VPS thật.
+### 4.2. Use case tài khoản và khôi phục mật khẩu
 
-### 4.2. Sơ đồ chức năng theo tác nhân
+![Hình SĐ-02. Use case tài khoản và khôi phục mật khẩu](so-do-bao-cao/uc-tai-khoan.svg)
 
-```mermaid
-flowchart LR
-    Guest["Khách truy cập"] --> View["Xem gói, thực đơn, FAQ, liên hệ"]
-    Guest --> Auth["Đăng ký, đăng nhập, khôi phục mật khẩu"]
-    Customer["Customer"] --> Contract["Lập, ký, tải hợp đồng"]
-    Customer --> Pay["Xem và thanh toán khoản thu"]
-    Customer --> Chat["Chatbot và hội thoại của mình"]
-    Staff["Staff"] --> Field["Ca được giao, ảnh và check-in/out"]
-    Staff --> Report["Hư hại và yêu cầu chấm công"]
-    Admin["Admin"] --> Manage["Quản trị dịch vụ, nội dung và tài khoản"]
-    Admin --> Ops["Duyệt hợp đồng, phân ca và chấm công"]
-    Admin --> Settle["Đối soát, hư hại, bàn giao và báo cáo"]
+*Hình SĐ-02. Use case tài khoản và khôi phục mật khẩu.*
+
+**Thuyết minh:** Không vẽ quan hệ include từ mọi chức năng đến đăng nhập: đăng nhập là tiền điều kiện phiên làm việc. Gửi email chỉ xảy ra khi tài khoản hoạt động và vượt qua giới hạn gửi lại; API trả thông báo chung để hạn chế dò tài khoản.
+
+**Nguồn đối chiếu:** backend/src/routes/auth.routes.ts; backend/src/services/password-otp.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Người sử dụng" as User
+actor "Máy chủ SMTP" as SMTP
+rectangle "Tài khoản Green Wedding" {
+ usecase "Đăng ký khách hàng" as Register
+ usecase "Đăng nhập" as Login
+ usecase "Yêu cầu OTP" as Request
+ usecase "Đặt lại mật khẩu" as Reset
+ usecase "Kiểm tra OTP còn hạn,\nchưa dùng, chưa quá số lần thử" as Verify
+ usecase "Vô hiệu phiên cũ" as Revoke
+ usecase "Gửi mã về email\nđã đăng ký" as Send
+ usecase "Cập nhật hồ sơ\nvà ảnh đại diện" as Profile
+}
+User -- Register
+User -- Login
+User -- Request
+User -- Reset
+User -- Profile
+Reset ..> Verify : <<include>>
+Reset ..> Revoke : <<include>>
+Send ..> Request : <<extend>>\n[email hợp lệ, được phép gửi]
+SMTP -- Send
+note bottom of Request
+  OTP: 6 chữ số, hạn 10 phút;
+  tối đa 5 lần thử, gửi lại sau 60 giây.
+end note
+@enduml
 ```
 
-Đây là sơ đồ chức năng bằng flowchart. Khi trường yêu cầu UML Use Case, chuyển thành actor/use case và include/extend đúng ký pháp, không gọi chính flowchart này là sơ đồ UML chuẩn.
+### 4.3. Use case lập, ký và theo dõi hợp đồng
 
-### 4.3. Luồng trạng thái hợp đồng chính
+![Hình SĐ-03. Use case lập, ký và theo dõi hợp đồng](so-do-bao-cao/uc-hop-dong.svg)
 
-```mermaid
-stateDiagram-v2
-    [*] --> PENDING_DEPOSIT : Lập hợp đồng
-    PENDING_DEPOSIT --> DEPOSITED : Có chữ ký và đủ cọc
-    DEPOSITED --> APPROVED : Admin duyệt
-    APPROVED --> IN_PROGRESS : Bắt đầu thực hiện
-    IN_PROGRESS --> IN_PROGRESS : Chốt bàn giao và khoản thu cuối
-    IN_PROGRESS --> COMPLETED : Đã bàn giao và hết nợ
-    PENDING_DEPOSIT --> CANCELLED : Khách tự hủy khi chưa ký và chưa thu
-    PENDING_DEPOSIT --> REJECTED : Admin từ chối theo kiểm tra
-    COMPLETED --> [*]
-    CANCELLED --> [*]
-    REJECTED --> [*]
+*Hình SĐ-03. Use case lập, ký và theo dõi hợp đồng.*
+
+**Thuyết minh:** Kiểm tra lịch và nợ được thực hiện phía máy chủ trong quá trình tạo hợp đồng. Việc xem lịch hoặc hỏi chatbot không giữ chỗ. Hủy phía khách là nhánh riêng với điều kiện chưa ký và chưa có khoản thu; quyền quản trị vẫn chịu các kiểm tra trạng thái.
+
+**Nguồn đối chiếu:** backend/src/services/contract.service.ts; backend/src/routes/contracts.routes.ts; backend/src/domain/pricing.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Khách hàng" as C
+actor "Quản trị viên" as A
+rectangle "Quản lý hợp đồng" {
+ usecase "Tạo hợp đồng" as Create
+ usecase "Kiểm tra công nợ\nhợp đồng trước" as Debt
+ usecase "Kiểm tra tối đa\n3 tiệc trong ngày" as Capacity
+ usecase "Tính lại giá và\nlưu lựa chọn tại thời điểm đặt" as Price
+ usecase "Chọn combo, đổi món\ntrong danh sách hợp lệ" as Menu
+ usecase "Ký hợp đồng" as Sign
+ usecase "Lưu ảnh chữ ký\nvà hash nội dung" as Hash
+ usecase "Tải PDF" as Pdf
+ usecase "Xem hợp đồng\ncủa mình" as View
+ usecase "Hủy trước ký\nvà chưa thu tiền" as Cancel
+ usecase "Duyệt và cập nhật\ntrạng thái hợp đồng" as Approve
+}
+C -- Create
+C -- Menu
+C -- Sign
+C -- Pdf
+C -- View
+C -- Cancel
+A -- Approve
+A -- Pdf
+Create ..> Debt : <<include>>
+Create ..> Capacity : <<include>>
+Create ..> Price : <<include>>
+Sign ..> Hash : <<include>>
+note bottom of Price
+  Một combo, âm thanh và ánh sáng
+  đã nằm trong giá gói.
+end note
+@enduml
 ```
 
-`DRAFT` và các thao tác Admin khác tồn tại trong source/schema; sơ đồ chỉ thể hiện kịch bản thường dùng. Bàn giao được đánh dấu bằng handedOverAt và settlement, không có enum HANDED_OVER. Việc hủy/từ chối có tiền cần xử lý công nợ/chính sách riêng, không suy ra tự hoàn tiền từ sơ đồ.
+### 4.4. Use case thanh toán và quyết toán
 
-### 4.4. Trình tự lập hợp đồng và cọc
+![Hình SĐ-04. Use case thanh toán và quyết toán](so-do-bao-cao/uc-thanh-toan.svg)
 
-```mermaid
-sequenceDiagram
-    actor C as Customer
-    participant F as Frontend
-    participant A as Express API
-    participant D as MySQL
-    participant P as payOS
-    C->>F: Chọn gói, combo, bàn, ngày, địa điểm
-    F->>A: POST contracts
-    A->>D: Đọc danh mục và tính lại giá
-    A->>D: Transaction khóa khách và ngày, kiểm tra nợ và suất
-    alt Còn nợ hoặc ngày đủ ba tiệc
-        A-->>F: 409 và lý do
-    else Đủ điều kiện
-        A->>D: Tạo hợp đồng, snapshot và yêu cầu cọc
-        A-->>F: Hợp đồng chờ ký
-        C->>F: Ký và đồng ý
-        F->>A: POST signature bằng multipart
-        A->>D: Kiểm tra lại, lưu hash/chữ ký và email outbox
-        F->>A: POST payos-link
-        A->>P: Tạo hoặc lấy checkout
-        P-->>A: Dữ liệu QR/link
-        A-->>F: Hiển thị QR/link
-    end
+*Hình SĐ-04. Use case thanh toán và quyết toán.*
+
+**Thuyết minh:** QR hỗ trợ khách chuyển tiền; webhook có chữ ký hoặc dữ liệu từ API nhà cung cấp mới là nguồn đối soát. Giao dịch gửi lại không cộng tiền lần hai. Khách không tự xác nhận tiền mặt; quản trị viên ghi nhận khi đã nhận tiền thực tế.
+
+**Nguồn đối chiếu:** backend/src/routes/payments.routes.ts; backend/src/services/payment.service.ts; backend/src/services/settlement.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Khách hàng" as C
+actor "Quản trị viên" as A
+actor "payOS" as P
+rectangle "Thanh toán Green Wedding" {
+ usecase "Xem công nợ\nvà lịch sử thu" as Debt
+ usecase "Tạo QR / link payOS" as QR
+ usecase "Đồng bộ trạng thái\ntừ API payOS" as Sync
+ usecase "Tiếp nhận webhook" as Hook
+ usecase "Xác thực thông báo" as Verify
+ usecase "Ghi nhận khoản thu\nkhông trùng lặp" as Receive
+ usecase "Xác nhận thu tiền mặt" as Cash
+ usecase "Xử lý giao dịch\ncần đối chiếu" as Review
+ usecase "Chốt bàn giao\nvà khoản còn lại" as Settle
+ usecase "Thông báo kết quả\ncho khách" as Notice
+}
+C -- Debt
+C -- QR
+C -- Sync
+P -- QR
+P -- Sync
+P -- Hook
+A -- Cash
+A -- Review
+A -- Settle
+Hook ..> Verify : <<include>>
+Hook ..> Receive : <<include>>
+Sync ..> Receive : <<include>>
+Cash ..> Receive : <<include>>
+Receive ..> Notice : <<include>>
+note bottom of Receive
+  Tiền điều kiện: thông tin giao dịch hợp lệ.
+  Giao dịch lỗi được lưu để đối chiếu,
+  chưa được cộng vào công nợ.
+end note
+@enduml
 ```
 
-### 4.5. Trình tự ghi nhận giao dịch
+### 4.5. Use case điều phối, hiện trường và chấm công
 
-```mermaid
-sequenceDiagram
-    participant P as payOS
-    participant A as Express
-    participant D as MySQL
-    participant W as Email worker
-    P->>A: Webhook có chữ ký
-    A->>A: Xác thực SDK và xác định khoản thu
-    A->>D: Tra providerReference
-    alt Đã có chứng từ
-        D-->>A: Trả chứng từ đã lưu
-        A-->>P: Xác nhận, không cộng lại tiền
-    else Giao dịch mới
-        A->>D: Transaction ghi sổ, tổng tiền, trạng thái, audit, outbox
-        A-->>P: Xác nhận tiếp nhận
-        W->>D: Nhận job đến hạn và khóa xử lý
-        W->>W: Gửi SMTP và cập nhật kết quả/thử lại
-    end
+![Hình SĐ-05. Use case điều phối, hiện trường và chấm công](so-do-bao-cao/uc-nhan-vien.svg)
+
+*Hình SĐ-05. Use case điều phối, hiện trường và chấm công.*
+
+**Thuyết minh:** Nhân viên chỉ đọc và thao tác ca của mình. Check-in cần ảnh trước thi công, check-out cần ảnh sau bàn giao. Nghiệm thu ca là thao tác quản trị, khác với việc nhân viên báo đã kết thúc ca.
+
+**Nguồn đối chiếu:** backend/src/routes/assignments.routes.ts; backend/src/services/assignment-check.service.ts; backend/src/routes/attendance.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Nhân viên" as S
+actor "Quản trị viên" as A
+rectangle "Điều phối và hiện trường" {
+ usecase "Phân công / sửa ca" as Assign
+ usecase "Kiểm tra nhân viên,\nkhung giờ và xung đột" as Check
+ usecase "Xem ca được giao" as View
+ usecase "Tải ảnh từ thiết bị" as Upload
+ usecase "Check-in / check-out" as InOut
+ usecase "Kiểm tra ảnh và\ntrạng thái ca" as PhotoCheck
+ usecase "Báo cáo hư hại\nkèm ảnh nếu có" as Damage
+ usecase "Duyệt chi phí hư hại" as Review
+ usecase "Nghiệm thu ca" as Complete
+ usecase "Gửi yêu cầu chấm công" as Attend
+ usecase "Duyệt / từ chối\nyêu cầu chấm công" as AttendReview
+}
+A -- Assign
+A -- Review
+A -- Complete
+A -- AttendReview
+S -- View
+S -- Upload
+S -- InOut
+S -- Damage
+S -- Attend
+Assign ..> Check : <<include>>
+InOut ..> PhotoCheck : <<include>>
+note bottom of Attend
+  Chấm công độc lập với check-in/out.
+  Không mô tả thành hệ thống trả lương.
+end note
+@enduml
 ```
 
-Nhánh đồng bộ chủ động lấy từng giao dịch từ API payOS rồi dùng cùng service đối soát. Thiết kế này không biến một callback trên trình duyệt thành giao dịch nhận tiền.
+### 4.6. Use case tư vấn chatbot dựa trên dữ liệu
 
-### 4.6. Quyết toán sau tiệc
+![Hình SĐ-06. Use case tư vấn chatbot dựa trên dữ liệu](so-do-bao-cao/uc-chatbot.svg)
 
-```mermaid
-flowchart TD
-    A["Yêu cầu chốt bàn giao"] --> B{"Đã bàn giao trước đó?"}
-    B -->|"Có"| Old["Trả biên bản cũ"]
-    B -->|"Chưa"| C{"Đã đến giờ, có chữ ký và đang thực hiện?"}
-    C -->|"Không"| Stop["Từ chối, nêu điều kiện chưa đạt"]
-    C -->|"Có"| D{"Có ca hoàn tất, không ca đang dở?"}
-    D -->|"Không"| Stop
-    D -->|"Có"| E{"Mọi hư hại đã được xử lý?"}
-    E -->|"Không"| Stop
-    E -->|"Có"| F["Cộng tổng approvedCost của báo cáo được duyệt"]
-    F --> G["Lưu snapshot và thời gian bàn giao"]
-    G --> H["Chốt yêu cầu thu cũ và tạo khoản còn thiếu"]
-    H --> I["Nhận tiền qua kênh hợp lệ"]
-    I --> J{"Đã hết nợ?"}
-    J -->|"Chưa"| I
-    J -->|"Có"| K["Admin hoàn thành hợp đồng"]
+*Hình SĐ-06. Use case tư vấn chatbot dựa trên dữ liệu.*
+
+**Thuyết minh:** Các nhánh mở rộng được kích hoạt theo ý định câu hỏi và có thể kết hợp trong một câu. Dữ liệu FAQ website độc lập với kiến thức chatbot. Chatbot không có chức năng tự thu tiền, tự giữ lịch hoặc tự cam kết ưu đãi.
+
+**Nguồn đối chiếu:** backend/src/routes/chatbot.routes.ts; backend/src/services/chatbot.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Người dùng\nđã đăng nhập" as U
+actor "Quản trị viên" as A
+actor "API AI" as AI
+rectangle "Trợ lý Green Wedding" {
+ usecase "Gửi câu hỏi\ntrong hội thoại của mình" as Ask
+ usecase "Nhận diện nhu cầu\nvà chuẩn hóa tiếng Việt" as Understand
+ usecase "Tìm gói theo ngân sách" as Package
+ usecase "Tìm combo có món\nhoặc nguyên liệu khách hỏi" as Menu
+ usecase "Kiểm tra lịch nhận tiệc" as Date
+ usecase "Hướng dẫn hợp đồng,\nOTP và thanh toán" as Guide
+ usecase "Tra cứu dữ liệu\nđúng phạm vi tài khoản" as Private
+ usecase "Bổ sung diễn đạt\nbằng AI khi phù hợp" as Advice
+ usecase "Quản lý kiến thức\nvà ví dụ tư vấn" as Knowledge
+}
+U -- Ask
+A -- Knowledge
+Ask ..> Understand : <<include>>
+Package ..> Ask : <<extend>>\n[hỏi gói hoặc giá]
+Menu ..> Ask : <<extend>>\n[hỏi thực đơn hoặc món]
+Date ..> Ask : <<extend>>\n[hỏi ngày tổ chức]
+Guide ..> Ask : <<extend>>\n[hỏi quy trình]
+Private ..> Ask : <<extend>>\n[hỏi dữ liệu cá nhân]
+Advice ..> Ask : <<extend>>\n[cần tư vấn mở]
+AI -- Advice
+@enduml
 ```
+
+### 4.7. Use case quản trị dịch vụ và nội dung
+
+![Hình SĐ-07. Use case quản trị dịch vụ và nội dung](so-do-bao-cao/uc-quan-tri.svg)
+
+*Hình SĐ-07. Use case quản trị dịch vụ và nội dung.*
+
+**Thuyết minh:** Nội dung trang khách được sửa trong Admin. Không thêm luồng nhập Excel đã loại bỏ; không thêm màn hình sức chứa tùy chỉnh vì hạn mức hiện tại cố định ba tiệc/ngày. Hạng mục vẫn được lưu nội bộ để cấu thành gói.
+
+**Nguồn đối chiếu:** frontend/src/layouts/DashboardLayout.tsx; backend/src/routes/site-content.routes.ts; backend/src/routes/packages.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Quản trị viên" as A
+rectangle "Quản trị Green Wedding" {
+ usecase "Quản lý tài khoản,\nvai trò và trạng thái" as User
+ usecase "Quản lý gói cưới\nvà hạng mục trong gói" as Package
+ usecase "Quản lý combo\nvà món ăn" as Menu
+ usecase "Tải ảnh từ\nmáy tính / điện thoại" as Upload
+ usecase "Chỉnh nội dung\ntrang khách" as Content
+ usecase "Quản lý FAQ website" as Faq
+ usecase "Quản lý kiến thức\nchatbot" as Chat
+ usecase "Xử lý yêu cầu hỗ trợ" as Support
+ usecase "Xem tiền thu\nvà nhật ký thao tác" as Report
+ usecase "Xem thông tin\ndoanh nghiệp" as Business
+}
+A -- User
+A -- Package
+A -- Menu
+A -- Upload
+A -- Content
+A -- Faq
+A -- Chat
+A -- Support
+A -- Report
+A -- Business
+note bottom of Business
+  Ẩn trạng thái tích hợp kỹ thuật.
+  Không có màn hình sửa secret.
+end note
+@enduml
+```
+
+### 4.8. Tuần tự đăng nhập và phân quyền
+
+![Hình SĐ-08. Tuần tự đăng nhập và phân quyền](so-do-bao-cao/tt-dang-nhap.svg)
+
+*Hình SĐ-08. Tuần tự đăng nhập và phân quyền.*
+
+**Thuyết minh:** Sơ đồ tách người dùng, giao diện, bộ điều khiển và dữ liệu như mẫu. Mật khẩu được so sánh với hash; dữ liệu trả về không bao gồm passwordHash. Mỗi API nghiệp vụ tiếp tục kiểm tra quyền, không chỉ dựa vào menu giao diện.
+
+**Nguồn đối chiếu:** backend/src/routes/auth.routes.ts; backend/src/middlewares/auth.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Người sử dụng" as U
+boundary "Giao diện đăng nhập" as F
+control "Auth API" as A
+database "MySQL" as D
+U -> F : Nhập email và mật khẩu
+F -> A : POST /api/auth/login
+activate A
+A -> A : Kiểm tra định dạng dữ liệu
+A -> D : Tìm tài khoản và vai trò theo email
+D --> A : Tài khoản hoặc không tìm thấy
+A -> A : So khớp bcrypt và trạng thái tài khoản
+alt Sai thông tin
+ A --> F : 401, thông báo đăng nhập không hợp lệ
+ F --> U : Hiển thị lỗi
+else Tài khoản không hoạt động
+ A --> F : 403, tài khoản bị khóa / ngừng hoạt động
+else Hợp lệ
+ A -> D : Lưu hash refresh token, cập nhật lastLoginAt, audit
+ A --> F : User an toàn, access token và refresh token
+ F -> F : Cập nhật phiên và chọn giao diện theo vai trò
+ F --> U : Mở trang khách / nhân viên / quản trị
+end
+deactivate A
+@enduml
+```
+
+### 4.9. Tuần tự đăng ký tài khoản khách hàng
+
+![Hình SĐ-09. Tuần tự đăng ký tài khoản khách hàng](so-do-bao-cao/tt-dang-ky.svg)
+
+*Hình SĐ-09. Tuần tự đăng ký tài khoản khách hàng.*
+
+**Thuyết minh:** Đăng ký công khai luôn cấp vai trò khách hàng; người dùng không được tự chọn quyền quản trị. Đây không phải luồng xác thực email khi đăng ký: mã OTP hiện được triển khai cho khôi phục mật khẩu.
+
+**Nguồn đối chiếu:** backend/src/routes/auth.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách truy cập" as U
+boundary "Giao diện đăng ký" as F
+control "Auth API" as A
+database "MySQL" as D
+U -> F : Nhập họ tên, email, điện thoại, mật khẩu
+F -> A : POST /api/auth/register
+activate A
+A -> A : Kiểm tra độ dài, định dạng email / điện thoại
+A -> D : Tìm email đã sử dụng và vai trò CUSTOMER
+alt Email trùng
+ A --> F : 409, email đã được sử dụng
+else Thiếu vai trò khởi tạo
+ A --> F : 503, hệ thống chưa sẵn sàng
+else Dữ liệu hợp lệ
+ A -> A : Hash mật khẩu với bcrypt
+ A -> D : Tạo User với vai trò CUSTOMER
+ A -> D : Lưu hash refresh token
+ A --> F : 201, tài khoản và phiên đăng nhập
+ F --> U : Chuyển tới khu vực khách hàng
+end
+deactivate A
+@enduml
+```
+
+### 4.10. Tuần tự gửi OTP và đặt lại mật khẩu
+
+![Hình SĐ-10. Tuần tự gửi OTP và đặt lại mật khẩu](so-do-bao-cao/tt-otp.svg)
+
+*Hình SĐ-10. Tuần tự gửi OTP và đặt lại mật khẩu.*
+
+**Thuyết minh:** OTP không được lưu dạng rõ trong cơ sở dữ liệu. Email gửi thất bại làm mã tương ứng mất hiệu lực. Việc đổi mật khẩu và thu hồi phiên cũ cùng thuộc giao dịch dữ liệu.
+
+**Nguồn đối chiếu:** backend/src/services/password-otp.service.ts; backend/src/routes/auth.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Người sử dụng" as U
+boundary "Giao diện quên mật khẩu" as F
+control "Auth / OTP service" as A
+database "MySQL" as D
+participant "SMTP" as M
+U -> F : Nhập email đã đăng ký
+F -> A : POST /api/auth/forgot-password
+activate A
+A -> D : Tìm tài khoản hoạt động
+opt Có tài khoản, đủ khoảng cách gửi lại 60 giây
+ A -> A : Sinh OTP 6 số và HMAC theo challengeId
+ A -> D : Khóa người dùng, hủy mã cũ, lưu hash và hạn 10 phút
+ A -> M : Gửi OTP tới email tài khoản
+ alt Gửi lỗi
+  A -> D : Vô hiệu mã vừa tạo
+ else SMTP chấp nhận
+  M --> U : Email mã OTP
+ end
+end
+A --> F : Thông báo chung, không tiết lộ tài khoản tồn tại
+deactivate A
+U -> F : Nhập email, OTP, mật khẩu mới
+F -> A : POST /api/auth/reset-password
+activate A
+A -> D : Khóa tài khoản, đọc mã chưa dùng gần nhất
+alt Sai mã, quá hạn hoặc quá 5 lần thử
+ A -> D : Tăng số lần sai khi áp dụng
+ A --> F : 422, yêu cầu kiểm tra / xin mã mới
+else OTP đúng và còn hạn
+ A -> D : Transaction: thay hash mật khẩu, vô hiệu OTP
+ A -> D : Tăng tokenVersion, thu hồi refresh token, audit
+ A --> F : Đặt lại thành công
+ F --> U : Yêu cầu đăng nhập bằng mật khẩu mới
+end
+deactivate A
+@enduml
+```
+
+### 4.11. Tuần tự tạo hợp đồng và kiểm soát đặt đồng thời
+
+![Hình SĐ-11. Tuần tự tạo hợp đồng và kiểm soát đặt đồng thời](so-do-bao-cao/tt-tao-hop-dong.svg)
+
+*Hình SĐ-11. Tuần tự tạo hợp đồng và kiểm soát đặt đồng thời.*
+
+**Thuyết minh:** Kiểm tra trên giao diện chỉ hỗ trợ nhập liệu. Transaction phía máy chủ là nơi quyết định nhận tiệc; vì vậy hai yêu cầu đồng thời không được cùng vượt qua kiểm tra nợ hoặc suất cuối. Hợp đồng trước thanh toán đủ cho phép đặt ngay.
+
+**Nguồn đối chiếu:** backend/src/services/contract.service.ts; backend/src/domain/booking-policy.ts; backend/src/domain/pricing.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng" as C
+boundary "Form đặt tiệc" as F
+control "Contracts API / service" as A
+database "MySQL" as D
+C -> F : Chọn gói, combo, số bàn, ngày, địa điểm
+F -> A : POST /api/contracts
+activate A
+A -> A : Xác thực người dùng, dữ liệu và thời gian
+A -> D : Đọc gói, combo, món và hạng mục đang hoạt động
+A -> A : Kiểm tra thay món; tính lại giá phía máy chủ
+alt Dữ liệu sai, gói / combo không hợp lệ
+ A --> F : 4xx và lý do
+else Hợp lệ
+ group Transaction Serializable, có thử lại khi xung đột
+  A -> D : Khóa dòng khách hàng FOR UPDATE
+  A -> D : Tìm hợp đồng trước còn nợ
+  A -> D : Upsert ngày nhận tiệc, hạn mức 3
+  A -> D : Đếm hợp đồng giữ suất trong ngày
+  alt Còn nợ hoặc đã đủ 3 tiệc
+   A -> D : Hủy transaction
+   A --> F : 409, nêu lý do / yêu cầu chọn ngày khác
+  else Đủ điều kiện
+   A -> D : Lưu hợp đồng, snapshot hạng mục và món
+   A -> D : Tạo yêu cầu cọc và thông báo / nhật ký
+   A -> D : Commit
+   A --> F : 201, hợp đồng chờ ký và đặt cọc
+   F --> C : Mở trang hợp đồng
+  end
+ end
+end
+deactivate A
+@enduml
+```
+
+### 4.12. Tuần tự ký hợp đồng và xếp email thông báo
+
+![Hình SĐ-12. Tuần tự ký hợp đồng và xếp email thông báo](so-do-bao-cao/tt-ky-hop-dong.svg)
+
+*Hình SĐ-12. Tuần tự ký hợp đồng và xếp email thông báo.*
+
+**Thuyết minh:** Ký ảnh và lưu hash hỗ trợ đối chiếu nội dung đã chấp thuận; không gọi đây là chữ ký số dùng chứng thư. Email được lưu vào outbox trong transaction ký, nên giao dịch ký không phụ thuộc việc SMTP phản hồi ngay.
+
+**Nguồn đối chiếu:** backend/src/routes/contracts.routes.ts; backend/src/services/email.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng" as C
+boundary "Màn hình ký" as F
+control "Contracts API" as A
+database "MySQL" as D
+collections "Volume uploads" as V
+participant "Email worker" as W
+participant "SMTP" as M
+C -> F : Xem nội dung, vẽ chữ ký, chấp thuận
+F -> A : POST /api/contracts/{id}/signature (multipart)
+activate A
+A -> D : Kiểm tra chính chủ, trạng thái và chữ ký hiện có
+alt Không đủ điều kiện
+ A --> F : 4xx, không chấp nhận ký
+else Có thể ký
+ A -> V : Lưu ảnh chữ ký hợp lệ
+ A -> A : Tạo snapshot nội dung và hash
+ group Transaction
+  A -> D : Lưu ContractSignature và thời điểm ký
+  A -> D : Upsert email outbox theo mã hợp đồng
+ end
+ A --> F : Hợp đồng đã ký
+ F --> C : Hiển thị chữ ký và bước thanh toán
+end
+deactivate A
+W -> D : Nhận job đến hạn
+W -> M : Gửi email hợp đồng đã ký
+M --> C : Thư xác nhận
+W -> D : Cập nhật gửi thành công / lịch thử lại
+@enduml
+```
+
+### 4.13. Tuần tự tải hợp đồng PDF
+
+![Hình SĐ-13. Tuần tự tải hợp đồng PDF](so-do-bao-cao/tt-pdf.svg)
+
+*Hình SĐ-13. Tuần tự tải hợp đồng PDF.*
+
+**Thuyết minh:** PDF lấy dữ liệu tại thời điểm yêu cầu nhưng phần hạng mục và món sử dụng snapshot hợp đồng. Giá gói trong danh mục đổi về sau không được tự thay nội dung đã ký.
+
+**Nguồn đối chiếu:** backend/src/routes/contracts.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng / quản trị viên" as U
+boundary "Trang hợp đồng" as F
+control "Contracts PDF API" as A
+database "MySQL" as D
+collections "Ảnh chữ ký / font" as V
+U -> F : Chọn Tải PDF
+F -> A : Yêu cầu PDF kèm phiên đăng nhập
+activate A
+A -> D : Đọc hợp đồng, snapshot, chữ ký, quyết toán
+alt Không phải chính chủ và không có quyền quản trị
+ A --> F : 403 / 404 theo kiểm tra truy cập
+else Được phép
+ A -> V : Đọc font tiếng Việt và ảnh chữ ký nếu có
+ A -> A : Dựng PDF theo dữ liệu hợp đồng
+ opt Đã bàn giao
+  A -> A : Thêm thông tin quyết toán và khoản còn lại
+ end
+ A --> F : File application/pdf
+ F --> U : Tải hoặc mở để in
+end
+deactivate A
+@enduml
+```
+
+### 4.14. Tuần tự QR, webhook payOS và đối soát
+
+![Hình SĐ-14. Tuần tự QR, webhook payOS và đối soát](so-do-bao-cao/tt-payos.svg)
+
+*Hình SĐ-14. Tuần tự QR, webhook payOS và đối soát.*
+
+**Thuyết minh:** Chuyển hướng trình duyệt về website không chứng minh đã nhận tiền. Các kết quả SUCCESS, PARTIAL và OVERPAID phụ thuộc tổng thực thu so với số phải thu; giao dịch không nhận diện được được giữ để quản trị viên đối chiếu.
+
+**Nguồn đối chiếu:** backend/src/routes/payments.routes.ts; backend/src/services/payment.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng" as C
+boundary "Trang thanh toán" as F
+control "Payments API" as A
+participant "payOS" as P
+database "MySQL" as D
+C -> F : Mở khoản cọc / khoản quyết toán
+F -> A : Yêu cầu QR / link cho khoản thu hợp lệ
+A -> D : Kiểm tra chính chủ, chữ ký, số còn thiếu
+A -> P : Tạo hoặc lấy payment link
+P --> A : Mã QR, số tiền và checkoutUrl
+A --> F : Dữ liệu để hiển thị
+F --> C : QR và thông tin chuyển khoản
+C -> P : Thực hiện thanh toán qua ngân hàng
+P -> A : POST /api/payments/payos/webhook
+activate A
+A -> A : Xác thực chữ ký và nội dung
+alt Thông báo không hợp lệ
+ A --> P : Từ chối theo kiểm tra
+else Đã xác thực
+ A -> D : Tìm providerReference
+ alt Chứng từ đã có
+  A --> P : Xác nhận, không cộng tiền lần hai
+ else Giao dịch mới
+  group Transaction đối soát
+   A -> D : Ghi BankTransaction
+   A -> D : Cập nhật khoản thu, tổng đã thu và còn thiếu
+   A -> D : Cập nhật đủ cọc khi đã ký; notification, audit, email outbox
+  end
+  A --> P : Xác nhận tiếp nhận
+ end
+end
+deactivate A
+opt Khách chọn kiểm tra trạng thái
+ F -> A : Yêu cầu đồng bộ khoản thu
+ A -> P : Lấy dữ liệu trực tiếp từ API payOS
+ P --> A : Trạng thái và các giao dịch
+ A -> D : Đối soát qua cùng service chống trùng
+ A --> F : Số tiền và trạng thái mới
+end
+@enduml
+```
+
+### 4.15. Tuần tự xác nhận tiền mặt
+
+![Hình SĐ-15. Tuần tự xác nhận tiền mặt](so-do-bao-cao/tt-tien-mat.svg)
+
+*Hình SĐ-15. Tuần tự xác nhận tiền mặt.*
+
+**Thuyết minh:** Dùng cùng service ghi tiền giúp kênh tiền mặt và kênh chuyển khoản có quy tắc công nợ nhất quán. Chứng từ phải gắn người thao tác và tham chiếu để truy vết, không cho khách tự đánh dấu đã trả.
+
+**Nguồn đối chiếu:** backend/src/routes/payments.routes.ts; backend/src/services/payment.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng" as C
+actor "Quản trị viên" as U
+boundary "Màn hình khoản thu" as F
+control "Payments API / service" as A
+database "MySQL" as D
+C -> U : Giao tiền mặt thực tế
+U -> F : Chọn khoản thu, nhập số tiền và thông tin phiếu thu
+F -> A : Yêu cầu ghi nhận tiền mặt
+activate A
+A -> A : Kiểm tra quyền ADMIN và số tiền hợp lệ
+A -> D : Kiểm tra khoản thu, hợp đồng và tham chiếu chứng từ
+alt Chứng từ trùng
+ A --> F : Kết quả cũ, không cộng tiền lần hai
+else Có điều kiện không hợp lệ
+ A --> F : Từ chối / yêu cầu đối chiếu
+else Hợp lệ
+ group Transaction
+  A -> D : BankTransaction với provider cash
+  A -> D : Cập nhật receivedAmount, paidAmount, remainingAmount
+  A -> D : Audit người xác nhận, notification, email outbox
+ end
+ A --> F : Kết quả ghi nhận
+ F --> U : Số đã thu và còn thiếu
+end
+deactivate A
+note over C,D
+  Chỉ xác nhận sau khi nhận tiền thực tế.
+  Không tạo giao dịch ngân hàng từ phiếu thu tiền mặt.
+end note
+@enduml
+```
+
+### 4.16. Tuần tự phân công và kiểm tra xung đột ca
+
+![Hình SĐ-16. Tuần tự phân công và kiểm tra xung đột ca](so-do-bao-cao/tt-phan-ca.svg)
+
+*Hình SĐ-16. Tuần tự phân công và kiểm tra xung đột ca.*
+
+**Thuyết minh:** Một nhân viên không được phân hai ca xung đột theo khung giờ và khoảng đệm cấu hình. Việc phân ca không được suy diễn thành tự động điều xe hoặc tự động tính lương.
+
+**Nguồn đối chiếu:** backend/src/services/assignment.service.ts; backend/src/routes/assignments.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Quản trị viên" as U
+boundary "Màn hình điều phối" as F
+control "Assignment service" as A
+database "MySQL" as D
+U -> F : Chọn hợp đồng, nhân viên, công việc, giờ bắt đầu / kết thúc
+F -> A : POST /api/assignments
+activate A
+A -> A : Kiểm tra quyền và đầu vào
+A -> D : Đọc hợp đồng, nhân viên, công việc
+A -> D : Tìm ca còn hiệu lực và khoảng đệm
+A -> A : Kiểm tra khung giờ, vai trò, trạng thái và lịch chồng
+alt Không hợp lệ hoặc trùng lịch
+ A --> F : 4xx, lý do không thể phân công
+ F --> U : Hiển thị để chọn lại người / giờ
+else Hợp lệ
+ A -> D : Lưu ca, thông báo và nhật ký theo service
+ A --> F : 201, ca đã tạo
+ F --> U : Lịch phân công mới
+end
+deactivate A
+@enduml
+```
+
+### 4.17. Tuần tự ảnh hiện trường, check-in và check-out
+
+![Hình SĐ-17. Tuần tự ảnh hiện trường, check-in và check-out](so-do-bao-cao/tt-hien-truong.svg)
+
+*Hình SĐ-17. Tuần tự ảnh hiện trường, check-in và check-out.*
+
+**Thuyết minh:** Ảnh được tải từ máy tính hoặc điện thoại và lưu vào volume. Những điều kiện của check-out vẫn có thể khiến yêu cầu bị từ chối; sơ đồ minh họa nhánh thành công sau khi đủ ảnh và đúng trạng thái.
+
+**Nguồn đối chiếu:** backend/src/routes/photos.routes.ts; backend/src/services/assignment-check.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Nhân viên" as S
+boundary "Giao diện ca làm" as F
+control "Photos / Assignments API" as A
+database "MySQL" as D
+collections "Volume uploads" as V
+S -> F : Chọn ảnh trước thi công từ thiết bị
+F -> A : Tải ảnh BEFORE_SETUP gắn ca
+A -> A : Kiểm tra quyền, định dạng và kích thước
+A -> V : Lưu ảnh
+A -> D : Lưu AssignmentPhoto
+S -> F : Chọn check-in
+F -> A : POST /api/assignments/{id}/check-in
+A -> D : Kiểm tra chính chủ, ngày, trạng thái, ảnh trước
+alt Thiếu ảnh hoặc sai điều kiện
+ A --> F : 4xx và hướng dẫn
+else Hợp lệ
+ A -> D : Đổi SCHEDULED -> CHECKED_IN, actualCheckin, audit
+ A --> F : Check-in thành công
+end
+S -> F : Tải ảnh sau bàn giao AFTER_SETUP
+F -> A : Upload ảnh hợp lệ
+A -> V : Lưu ảnh
+A -> D : Lưu bản ghi
+S -> F : Chọn check-out
+F -> A : POST /api/assignments/{id}/check-out
+A -> D : Kiểm tra CHECKED_IN và ảnh sau bàn giao
+A -> D : Đổi CHECKED_IN -> CHECKED_OUT, actualCheckout, audit
+A --> F : Đã check-out, chờ nghiệm thu
+note over S,D
+  Check-out không tự duyệt chấm công
+  và không tự hoàn thành hợp đồng.
+end note
+@enduml
+```
+
+### 4.18. Tuần tự bàn giao, hư hại và tạo khoản còn lại
+
+![Hình SĐ-18. Tuần tự bàn giao, hư hại và tạo khoản còn lại](so-do-bao-cao/tt-quyet-toan.svg)
+
+*Hình SĐ-18. Tuần tự bàn giao, hư hại và tạo khoản còn lại.*
+
+**Thuyết minh:** Phần hư hại được duyệt mới được cộng vào số phải thu khi chốt bàn giao. Việc gọi lại endpoint trả biên bản cũ. Khoản thu quyết toán tách khỏi giá trị hợp đồng gốc, giúp đối chiếu trước và sau tiệc.
+
+**Nguồn đối chiếu:** backend/src/services/settlement.service.ts; backend/src/routes/contracts.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Quản trị viên" as U
+boundary "Chi tiết hợp đồng" as F
+control "Settlement service" as A
+database "MySQL" as D
+U -> F : Duyệt / từ chối báo cáo hư hại, nghiệm thu ca
+U -> F : Chọn chốt bàn giao và nhập ghi chú
+F -> A : POST /api/contracts/{id}/settlement
+activate A
+group Transaction Serializable
+ A -> D : Đọc chữ ký, ca và toàn bộ báo cáo hư hại
+ alt Đã chốt trước đó
+  D --> A : Biên bản cũ
+  A --> F : Trả kết quả cũ, không tạo khoản thu mới
+ else Chưa chốt
+  A -> A : Kiểm tra IN_PROGRESS, có chữ ký, đã đến thời gian tiệc
+  A -> A : Có ca COMPLETED, mọi ca COMPLETED / CANCELLED
+  A -> A : Không báo cáo PENDING / REVIEWING; chi phí nguyên đồng
+  alt Thiếu điều kiện
+   A --> F : 409 / 422 và lý do
+  else Hợp lệ
+   A -> A : Tổng thu = giá đã ký + hư hại được duyệt
+   A -> A : Còn nợ = max(0, tổng thu - thực thu)
+   A -> D : Đóng yêu cầu REMAINING cũ chưa kết thúc
+   opt Còn nợ lớn hơn 0
+    A -> D : Tạo khoản REMAINING với purpose FINAL_SETTLEMENT
+   end
+   A -> D : Lưu damageAmount, remainingAmount, handedOverAt, snapshot
+   A -> D : Audit và thông báo cho khách
+   A --> F : Biên bản và công nợ mới
+  end
+ end
+end
+deactivate A
+note over F,D
+  totalAmount đã ký được giữ nguyên.
+  Chỉ hoàn thành hợp đồng sau bàn giao và hết nợ.
+end note
+@enduml
+```
+
+### 4.19. Tuần tự chatbot hiểu nhu cầu và truy xuất dữ liệu
+
+![Hình SĐ-19. Tuần tự chatbot hiểu nhu cầu và truy xuất dữ liệu](so-do-bao-cao/tt-chatbot.svg)
+
+*Hình SĐ-19. Tuần tự chatbot hiểu nhu cầu và truy xuất dữ liệu.*
+
+**Thuyết minh:** “Gói 50k” được hiểu là ngân sách tối đa 50.000 đồng khi không có từ chỉ cận dưới. “50k trở lên” có ý nghĩa khác. Hỏi món phải tìm dữ liệu combo/món; kết quả không thay thế xác nhận thành phần dị ứng. Sơ đồ không khẳng định đã fine-tune mô hình.
+
+**Nguồn đối chiếu:** backend/src/routes/chatbot.routes.ts; backend/src/services/chatbot.service.ts; backend/src/domain/chatbot-language.ts; backend/src/domain/chatbot-menu-search.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Người dùng đăng nhập" as U
+boundary "Cửa sổ chatbot" as F
+control "Chatbot route / service" as A
+database "MySQL" as D
+participant "API AI ngoài VPS" as AI
+U -> F : Hỏi gói 50k / menu có gà, tôm / ngày tổ chức
+F -> A : Gửi message và requestId trong hội thoại
+activate A
+A -> D : Kiểm tra hội thoại thuộc người dùng và requestId
+alt Có câu trả lời cho requestId
+ D --> A : Câu trả lời đã lưu
+ A --> F : Trả lại, không sinh câu trả lời lần hai
+else Câu hỏi mới
+ A -> D : Lưu câu hỏi USER
+ A -> A : Đọc ngữ cảnh, nhận ý định và chuẩn hóa tiền / ngày / món
+ alt Hỏi gói, món, lịch hoặc dữ liệu có quy tắc
+  A -> D : Truy vấn dữ liệu đang hoạt động, đúng quyền
+  A -> A : Lọc ngân sách, tìm món, kiểm tra lịch, tính giá
+ else Câu hỏi mở phù hợp
+  A -> D : Lấy kiến thức / ví dụ liên quan
+  A -> AI : Câu hỏi, ngữ cảnh đã chọn và giới hạn trả lời
+  alt API lỗi hoặc không có kết quả
+   A -> A : Dùng câu trả lời dự phòng dựa trên dữ liệu
+  else Có kết quả
+   AI --> A : Nội dung tư vấn
+  end
+ end
+ A -> D : Lưu câu trả lời ASSISTANT và media
+ A --> F : Nội dung, ảnh / thẻ phù hợp và chế độ trả lời
+ F --> U : Hiển thị tư vấn và hỏi bổ sung khi thiếu dữ kiện
+end
+deactivate A
+@enduml
+```
+
+### 4.20. Tuần tự email outbox và thử gửi lại
+
+![Hình SĐ-20. Tuần tự email outbox và thử gửi lại](so-do-bao-cao/tt-email.svg)
+
+*Hình SĐ-20. Tuần tự email outbox và thử gửi lại.*
+
+**Thuyết minh:** Dữ liệu hàng đợi nằm trong MySQL nên việc tiến trình ứng dụng khởi động lại không xóa job. Điều này không bảo đảm email luôn vào hộp thư chính. Cần phân biệt email được SMTP chấp nhận, người nhận xác nhận đã nhận và sự kiện ký/thu thật đã chạy xuyên suốt.
+
+**Nguồn đối chiếu:** backend/src/services/email.service.ts; backend/src/server.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+control "Nghiệp vụ ký / thu tiền" as A
+database "MySQL EmailNotification" as D
+control "Email worker" as W
+participant "SMTP" as M
+actor "Khách hàng" as C
+group Cùng transaction nghiệp vụ
+ A -> D : Upsert eventKey duy nhất, nội dung thư, thời điểm gửi
+end
+loop Khi worker chạy, chu kỳ 30 giây
+ W -> D : Lấy tối đa 5 job đến hạn, chưa gửi, còn lượt thử
+ W -> D : Nhận quyền xử lý có thời hạn 120 giây
+ W -> M : Gửi email
+ alt SMTP chấp nhận
+  M --> C : Chuyển thư tới hộp thư người nhận
+  W -> D : Đánh dấu đã gửi, giải phóng quyền xử lý
+ else Lỗi gửi
+  W -> D : Tăng số lần thử, đặt lịch lùi, giới hạn 5 lần
+ end
+end
+note over W,M
+  SMTP chấp nhận và người dùng nhận thư
+  là hai mức bằng chứng khác nhau.
+end note
+@enduml
+```
+
+### 4.21. Hoạt động đặt tiệc theo làn khách hàng và hệ thống
+
+![Hình SĐ-21. Hoạt động đặt tiệc theo làn khách hàng và hệ thống](so-do-bao-cao/hd-dat-tiec.svg)
+
+*Hình SĐ-21. Hoạt động đặt tiệc theo làn khách hàng và hệ thống.*
+
+**Thuyết minh:** Nhánh từ chối không tạo hợp đồng. Biểu đồ mô tả rõ trách nhiệm nhập lựa chọn ở phía khách và trách nhiệm kiểm tra giá, nợ, lịch ở phía máy chủ.
+
+**Nguồn đối chiếu:** backend/src/services/contract.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Khách hàng|
+start
+:Chọn gói, combo, số bàn;\nnhập lịch và địa điểm;
+|Hệ thống|
+:Kiểm tra đăng nhập, đầu vào,\ngói / combo / món và thời gian;
+if (Dữ liệu hợp lệ?) then (Có)
+ :Tính lại giá gói theo số bàn;\nkhông cộng thêm combo, âm thanh, ánh sáng;
+ :Mở transaction;\nkhóa tài khoản khách;
+ if (Còn nợ hợp đồng trước?) then (Có)
+  :Từ chối, yêu cầu thanh toán đủ;
+  stop
+ else (Không)
+  :Kiểm tra số hợp đồng giữ suất trong ngày;
+  if (Đã đủ 3 tiệc?) then (Có)
+   :Báo ngày đã full show;
+   stop
+  else (Chưa)
+   :Lưu hợp đồng, snapshot và khoản cọc;\ncommit transaction;
+  endif
+ endif
+else (Không)
+ :Trả lỗi kèm lý do;
+ stop
+endif
+|Khách hàng|
+:Xem hợp đồng, thực hiện ký và đặt cọc;
+stop
+@enduml
+```
+
+### 4.22. Hoạt động ghi nhận đủ, thiếu, dư và giao dịch trùng
+
+![Hình SĐ-22. Hoạt động ghi nhận đủ, thiếu, dư và giao dịch trùng](so-do-bao-cao/hd-thanh-toan.svg)
+
+*Hình SĐ-22. Hoạt động ghi nhận đủ, thiếu, dư và giao dịch trùng.*
+
+**Thuyết minh:** Thanh toán một phần vẫn được ghi nhận. Tiền dư được đánh dấu để đối soát chứ không tự hoàn về ngân hàng. Một thông báo nhận lại không tạo khoản thu lần hai.
+
+**Nguồn đối chiếu:** backend/src/services/payment.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Nguồn giao dịch|
+start
+:Webhook đã xác thực / API payOS\nhoặc phiếu thu tiền mặt của Admin;
+|Hệ thống|
+:Chuẩn hóa tham chiếu, số tiền\nvà khoản thu liên quan;
+if (Tham chiếu đã tồn tại?) then (Có)
+ :Trả kết quả đã lưu; không cộng lại tiền;
+ stop
+else (Chưa)
+ if (Dữ liệu và khoản thu hợp lệ?) then (Không)
+  :Lưu giao dịch cần đối chiếu;\nchưa cộng công nợ;
+  |Quản trị viên|
+  :Kiểm tra chứng từ trước khi xử lý;
+  stop
+ else (Có)
+  |Hệ thống|
+  :Cộng thực thu vào khoản thanh toán;
+  if (Thực thu < phải thu?) then (Có)
+   :Trạng thái PARTIAL;
+  else (Không)
+   if (Thực thu = phải thu?) then (Có)
+    :Trạng thái SUCCESS;
+   else (Dư)
+    :Trạng thái OVERPAID;\nđánh dấu phần dư cần đối soát;
+   endif
+  endif
+  :Tính lại tổng đã thu và số còn thiếu;\nkiểm tra chuyển DEPOSITED nếu đủ điều kiện;
+  :Lưu thông báo, audit, email outbox;\ncommit;
+ endif
+endif
+|Khách hàng|
+:Xem số tiền đã ghi nhận và còn thiếu;
+stop
+@enduml
+```
+
+### 4.23. Hoạt động nghiệm thu và quyết toán cuối
+
+![Hình SĐ-23. Hoạt động nghiệm thu và quyết toán cuối](so-do-bao-cao/hd-quyet-toan.svg)
+
+*Hình SĐ-23. Hoạt động nghiệm thu và quyết toán cuối.*
+
+**Thuyết minh:** Quyết toán không ghi đè giá trị hợp đồng đã ký. Các trạng thái đã ký, đủ cọc, đang thực hiện và đã bàn giao biểu thị những điều kiện khác nhau; không gộp thành một bước “đã thanh toán”.
+
+**Nguồn đối chiếu:** backend/src/services/settlement.service.ts; backend/src/routes/contracts.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Quản trị viên|
+start
+:Nghiệm thu ca;\nduyệt hoặc từ chối báo cáo hư hại;
+:Yêu cầu chốt bàn giao;
+|Hệ thống|
+if (Đã chốt trước đó?) then (Có)
+ :Trả biên bản cũ;
+ stop
+else (Chưa)
+ if (Đã ký, IN_PROGRESS,\nđã đến thời gian tiệc?) then (Có)
+  if (Có ca hoàn tất,\nkhông ca chưa nghiệm thu?) then (Có)
+   if (Hư hại đã xử lý hết,\nchi phí duyệt hợp lệ?) then (Có)
+    :Tổng quyết toán = giá đã ký +\ntổng hư hại được duyệt;
+    :Còn phải trả = max(0, tổng quyết toán - đã thu);
+    :Lưu snapshot và handedOverAt;\nđóng khoản còn lại cũ;
+    if (Còn tiền phải trả?) then (Có)
+     :Tạo yêu cầu FINAL_SETTLEMENT;
+     |Khách hàng|
+     :Thanh toán khoản còn lại;
+     |Hệ thống|
+     :Ghi nhận giao dịch hợp lệ;
+    endif
+   else (Không)
+    :Từ chối chốt, nêu lỗi hư hại;
+    stop
+   endif
+  else (Không)
+   :Từ chối chốt, yêu cầu hoàn tất ca;
+   stop
+  endif
+ else (Không)
+  :Từ chối chốt, nêu điều kiện hợp đồng;
+  stop
+ endif
+endif
+|Quản trị viên|
+:Yêu cầu hoàn thành hợp đồng;
+|Hệ thống|
+if (Đã bàn giao và hết nợ?) then (Có)
+ :Chuyển COMPLETED;
+else (Không)
+ :Giữ trạng thái, thông báo còn nghĩa vụ;
+endif
+stop
+@enduml
+```
+
+### 4.24. Hoạt động kiểm tra OTP và đổi mật khẩu
+
+![Hình SĐ-24. Hoạt động kiểm tra OTP và đổi mật khẩu](so-do-bao-cao/hd-otp.svg)
+
+*Hình SĐ-24. Hoạt động kiểm tra OTP và đổi mật khẩu.*
+
+**Thuyết minh:** Kết quả phản hồi công khai không tiết lộ tài khoản có tồn tại hay không. Không đưa mã OTP thật vào báo cáo hoặc ảnh minh chứng.
+
+**Nguồn đối chiếu:** backend/src/services/password-otp.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Người sử dụng|
+start
+:Yêu cầu OTP bằng email tài khoản;
+|Hệ thống|
+:Trả thông báo chung;\nchỉ gửi mã nếu tài khoản / tần suất hợp lệ;
+|Người sử dụng|
+:Nhập OTP và mật khẩu mới;
+|Hệ thống|
+:Khóa tài khoản, tìm mã chưa dùng gần nhất;
+if (Có mã, còn hạn,\nchưa quá 5 lần thử?) then (Có)
+ if (Hash OTP khớp?) then (Có)
+  :Lưu hash mật khẩu mới;\nvô hiệu mã, tăng tokenVersion;
+  :Thu hồi refresh token, ghi audit;\ncommit;
+  |Người sử dụng|
+  :Đăng nhập bằng mật khẩu mới;
+ else (Không)
+  |Hệ thống|
+  :Tăng lượt sai;\nvô hiệu mã khi chạm giới hạn;
+  :Thông báo mã không hợp lệ;
+ endif
+else (Không)
+ :Thông báo hết hạn / không hợp lệ;\nyêu cầu mã mới;
+endif
+stop
+@enduml
+```
+
+### 4.25. Hoạt động phân luồng câu hỏi chatbot
+
+![Hình SĐ-25. Hoạt động phân luồng câu hỏi chatbot](so-do-bao-cao/hd-chatbot.svg)
+
+*Hình SĐ-25. Hoạt động phân luồng câu hỏi chatbot.*
+
+**Thuyết minh:** Biểu đồ là phân rã khái niệm, không khẳng định các ý định loại trừ nhau: một câu có thể vừa hỏi giá vừa hỏi ngày. Cần ưu tiên trả lời điều khách vừa hỏi, không lặp toàn bộ danh sách gói ở mọi lượt.
+
+**Nguồn đối chiếu:** backend/src/services/chatbot.service.ts; backend/src/routes/chatbot.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Người dùng|
+start
+:Gửi câu hỏi tiếng Việt;
+|Chatbot|
+:Kiểm tra hội thoại chính chủ và requestId;
+if (Đã có câu trả lời cho lần gửi?) then (Có)
+ :Trả câu trả lời đã lưu;
+ stop
+else (Chưa)
+ :Chuẩn hóa cách viết tiền, ngày, số bàn, tên món;\nđọc ngữ cảnh và ý định hiện tại;
+ if (Hỏi món / combo?) then (Có)
+  |Cơ sở dữ liệu|
+  :Tìm món và combo đang hoạt động;
+  |Chatbot|
+  :Trả đúng món / combo tìm được;\nnói rõ khi không có dữ liệu;
+ elseif (Hỏi lịch tổ chức?) then (Có)
+  |Cơ sở dữ liệu|
+  :Đếm suất nhận tiệc theo ngày;
+  |Chatbot|
+  :Trả tình trạng lịch, không tự giữ chỗ;
+ elseif (Hỏi gói / ngân sách?) then (Có)
+  :Phân biệt tối đa và tối thiểu;\nlọc gói, tính giá theo dữ liệu;
+ elseif (Hỏi nghiệp vụ / dữ liệu tài khoản?) then (Có)
+  :Dùng quy tắc đã có và dữ liệu đúng quyền;
+ else (Tư vấn mở)
+  :Chọn kiến thức và ví dụ liên quan;\ngọi API AI khi phù hợp;
+  if (API lỗi / thiếu thông tin?) then (Có)
+   :Trả dự phòng hoặc hỏi làm rõ;
+  else (Không)
+   :Dùng nội dung tư vấn từ API;
+  endif
+ endif
+ :Lưu phản hồi và media;
+endif
+|Người dùng|
+:Xem tư vấn và trả lời câu hỏi bổ sung nếu có;
+stop
+@enduml
+```
+
+### 4.26. Hoạt động thực hiện ca và báo cáo hư hại
+
+![Hình SĐ-26. Hoạt động thực hiện ca và báo cáo hư hại](so-do-bao-cao/hd-hien-truong.svg)
+
+*Hình SĐ-26. Hoạt động thực hiện ca và báo cáo hư hại.*
+
+**Thuyết minh:** Khâu nghiệm thu của quản trị viên không bị thay thế bởi thao tác check-out. Hư hại mới ghi nhận chưa làm tăng công nợ ngay; phải được duyệt và đưa vào bàn giao.
+
+**Nguồn đối chiếu:** backend/src/services/assignment-check.service.ts; backend/src/routes/damages.routes.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Nhân viên|
+start
+:Mở ca được giao;\ntải ảnh trước thi công;
+:Yêu cầu check-in;
+|Hệ thống|
+if (Chính chủ, đúng ngày,\nSCHEDULED, có ảnh trước?) then (Có)
+ :Ghi CHECKED_IN và thời điểm thực tế;
+else (Không)
+ :Thông báo điều kiện chưa đạt;
+ stop
+endif
+|Nhân viên|
+:Thực hiện công việc;
+if (Phát hiện hư hại?) then (Có)
+ :Tạo báo cáo, mô tả và ảnh nếu có;
+endif
+:Tải ảnh sau bàn giao;\nyêu cầu check-out;
+|Hệ thống|
+if (CHECKED_IN và có ảnh sau?) then (Có)
+ :Ghi CHECKED_OUT và thời điểm thực tế;
+else (Không)
+ :Từ chối check-out, nêu lý do;
+ stop
+endif
+|Quản trị viên|
+:Đối chiếu ảnh, công việc và báo cáo;
+:Nghiệm thu hoặc yêu cầu xử lý;
+stop
+@enduml
+```
+
+### 4.27. Hoạt động gửi và duyệt chấm công độc lập
+
+![Hình SĐ-27. Hoạt động gửi và duyệt chấm công độc lập](so-do-bao-cao/hd-cham-cong.svg)
+
+*Hình SĐ-27. Hoạt động gửi và duyệt chấm công độc lập.*
+
+**Thuyết minh:** Chấm công có bản ghi và người duyệt riêng. Sơ đồ không nối trực tiếp check-out sang APPROVED và không thêm bước trả lương vì phạm vi hiện tại chưa có quy trình tính/trả lương hoàn chỉnh.
+
+**Nguồn đối chiếu:** backend/src/routes/attendance.routes.ts; backend/src/services/attendance.service.ts.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Nhân viên|
+start
+:Mở danh sách ca theo tháng;
+:Chọn ca của mình và gửi yêu cầu chấm công;
+|Hệ thống|
+:Kiểm tra quyền, ngày và điều kiện ca\ntheo attendance service;
+if (Được ghi nhận?) then (Có)
+ :Lưu yêu cầu chờ duyệt;
+else (Không)
+ :Thông báo lý do;
+ stop
+endif
+|Quản trị viên|
+:Xem ca và bằng chứng liên quan;
+if (Đồng ý?) then (Có)
+ :Phê duyệt;
+ |Hệ thống|
+ :Lưu APPROVED và người / thời điểm duyệt;
+else (Không)
+ |Quản trị viên|
+ :Từ chối và ghi lý do;
+ |Hệ thống|
+ :Lưu REJECTED và thông tin xét duyệt;
+endif
+|Nhân viên|
+:Xem kết quả chấm công;
+stop
+@enduml
+```
+
+### 4.28. ERD tài khoản, phiên và email
+
+![Hình SĐ-28. ERD tài khoản, phiên và email](so-do-bao-cao/erd-tai-khoan.svg)
+
+*Hình SĐ-28. ERD tài khoản, phiên và email.*
+
+**Thuyết minh:** Tên bảng, trường, khóa chính và quan hệ lấy từ schema Prisma. PK là khóa chính, FK là khóa ngoại, UQ là ràng buộc duy nhất ở mức trường; các ràng buộc ghép xem từ điển dữ liệu. Đầu nối biểu thị tùy chọn/bắt buộc và một/nhiều. Bảng tham chiếu có thể chỉ hiển thị khóa để giảm độ rộng. AuditLog.userId, EmailNotification.eventKey, DailyCapacity.date và payload webhook không được tự vẽ thành khóa ngoại khi schema không khai báo. Các bảng hạ tầng/di sản còn tồn tại không chứng minh có màn hình quản trị tương ứng.
+
+**Nguồn đối chiếu:** backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "Role\nroles" as Role {
+  id : String <<PK>>
+  code : RoleCode <<UQ>>
+  name : String
+  description : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+  passwordHash : String
+  tokenVersion : Int
+  fullName : String
+  phone : String?
+  avatarUrl : String?
+  status : UserStatus
+  lastLoginAt : DateTime?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "RefreshToken\nrefresh_tokens" as RefreshToken {
+  id : String <<PK>>
+  userId : String <<FK>>
+  tokenHash : String <<UQ>>
+  expiresAt : DateTime
+  revokedAt : DateTime?
+  createdAt : DateTime
+}
+entity "PasswordResetToken\npassword_reset_tokens" as PasswordResetToken {
+  id : String <<PK>>
+  userId : String <<FK>>
+  tokenHash : String <<UQ>>
+  kind : String
+  attempts : Int
+  expiresAt : DateTime
+  usedAt : DateTime?
+  createdAt : DateTime
+}
+entity "EmailNotification\nemail_notifications" as EmailNotification {
+  id : String <<PK>>
+  eventKey : String <<UQ>>
+  recipient : String
+  subject : String
+  text : String
+  html : String
+  attempts : Int
+  nextAttemptAt : DateTime
+  lockedUntil : DateTime?
+  sentAt : DateTime?
+  lastErrorCode : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "Notification\nnotifications" as Notification {
+  id : String <<PK>>
+  userId : String <<FK>>
+  title : String
+  message : String
+  type : String
+  link : String?
+  readAt : DateTime?
+  createdAt : DateTime
+}
+entity "AuditLog\naudit_logs" as AuditLog {
+  id : String <<PK>>
+  userId : String?
+  action : String
+  entityType : String
+  entityId : String?
+  oldData : Json?
+  newData : Json?
+  ipAddress : String?
+  userAgent : String?
+  createdAt : DateTime
+}
+Role ||--o{ User
+User ||--o{ RefreshToken
+User ||--o{ PasswordResetToken
+User ||--o{ Notification
+@enduml
+```
+
+### 4.29. ERD gói cưới, hạng mục và thực đơn
+
+![Hình SĐ-29. ERD gói cưới, hạng mục và thực đơn](so-do-bao-cao/erd-dich-vu.svg)
+
+*Hình SĐ-29. ERD gói cưới, hạng mục và thực đơn.*
+
+**Thuyết minh:** Tên bảng, trường, khóa chính và quan hệ lấy từ schema Prisma. PK là khóa chính, FK là khóa ngoại, UQ là ràng buộc duy nhất ở mức trường; các ràng buộc ghép xem từ điển dữ liệu. Đầu nối biểu thị tùy chọn/bắt buộc và một/nhiều. Bảng tham chiếu có thể chỉ hiển thị khóa để giảm độ rộng. AuditLog.userId, EmailNotification.eventKey, DailyCapacity.date và payload webhook không được tự vẽ thành khóa ngoại khi schema không khai báo. Các bảng hạ tầng/di sản còn tồn tại không chứng minh có màn hình quản trị tương ứng.
+
+**Nguồn đối chiếu:** backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "WeddingPackage\nwedding_packages" as WeddingPackage {
+  id : String <<PK>>
+  name : String
+  slug : String <<UQ>>
+  style : String
+  description : String
+  imageUrl : String?
+  basePrice : Decimal
+  standardTables : Int
+  isFeatured : Boolean
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "PackageImage\npackage_images" as PackageImage {
+  id : String <<PK>>
+  packageId : String <<FK>>
+  url : String
+  altText : String?
+  sortOrder : Int
+  isCover : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "CatalogItem\ncatalog_items" as CatalogItem {
+  id : String <<PK>>
+  name : String
+  type : CatalogType
+  description : String?
+  imageUrl : String?
+  unit : String
+  unitPrice : Decimal
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "PackageCatalogItem\npackage_catalog_items" as PackageCatalogItem {
+  id : String <<PK>>
+  packageId : String <<FK>>
+  catalogItemId : String <<FK>>
+  quantity : Int
+  isRequired : Boolean
+}
+entity "MenuCombo\nmenu_combos" as MenuCombo {
+  id : String <<PK>>
+  code : String <<UQ>>
+  name : String
+  groupName : String
+  description : String?
+  pricePerTable : Decimal
+  sortOrder : Int
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "MenuDish\nmenu_dishes" as MenuDish {
+  id : String <<PK>>
+  comboId : String <<FK>>
+  name : String
+  referenceUrl : String?
+  imageUrl : String?
+  description : String?
+  sortOrder : Int
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+WeddingPackage ||--o{ PackageImage
+WeddingPackage ||--o{ PackageCatalogItem
+CatalogItem ||--o{ PackageCatalogItem
+MenuCombo ||--o{ MenuDish
+@enduml
+```
+
+### 4.30. ERD hợp đồng, chữ ký và lựa chọn tại thời điểm đặt
+
+![Hình SĐ-30. ERD hợp đồng, chữ ký và lựa chọn tại thời điểm đặt](so-do-bao-cao/erd-hop-dong.svg)
+
+*Hình SĐ-30. ERD hợp đồng, chữ ký và lựa chọn tại thời điểm đặt.*
+
+**Thuyết minh:** Tên bảng, trường, khóa chính và quan hệ lấy từ schema Prisma. PK là khóa chính, FK là khóa ngoại, UQ là ràng buộc duy nhất ở mức trường; các ràng buộc ghép xem từ điển dữ liệu. Đầu nối biểu thị tùy chọn/bắt buộc và một/nhiều. Bảng tham chiếu có thể chỉ hiển thị khóa để giảm độ rộng. AuditLog.userId, EmailNotification.eventKey, DailyCapacity.date và payload webhook không được tự vẽ thành khóa ngoại khi schema không khai báo. Các bảng hạ tầng/di sản còn tồn tại không chứng minh có màn hình quản trị tương ứng.
+
+**Nguồn đối chiếu:** backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+}
+entity "WeddingPackage\nwedding_packages" as WeddingPackage {
+  id : String <<PK>>
+  slug : String <<UQ>>
+}
+entity "MenuCombo\nmenu_combos" as MenuCombo {
+  id : String <<PK>>
+  code : String <<UQ>>
+}
+entity "MenuDish\nmenu_dishes" as MenuDish {
+  id : String <<PK>>
+  comboId : String <<FK>>
+}
+entity "CatalogItem\ncatalog_items" as CatalogItem {
+  id : String <<PK>>
+}
+entity "WeddingContract\nwedding_contracts" as WeddingContract {
+  id : String <<PK>>
+  contractCode : String <<UQ>>
+  customerId : String <<FK>>
+  packageId : String <<FK>>
+  menuComboId : String? <<FK>>
+  hostName : String
+  hostPhone : String
+  tableCount : Int
+  setupDate : DateTime
+  eventDate : DateTime
+  address : String
+  formattedAddress : String?
+  latitude : Decimal?
+  longitude : Decimal?
+  placeId : String?
+  notes : String?
+  pricingVersion : Int
+  subtotal : Decimal
+  totalAmount : Decimal
+  depositRate : Decimal
+  depositAmount : Decimal
+  paidAmount : Decimal
+  remainingAmount : Decimal
+  damageAmount : Decimal
+  handedOverAt : DateTime?
+  settlement : Json?
+  status : ContractStatus
+  approvedAt : DateTime?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "ContractItem\ncontract_items" as ContractItem {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  catalogItemId : String <<FK>>
+  itemName : String
+  itemType : CatalogType
+  unitPrice : Decimal
+  quantity : Int
+  lineTotal : Decimal
+}
+entity "ContractMenuItem\ncontract_menu_items" as ContractMenuItem {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  sourceDishId : String? <<FK>>
+  originalDishName : String
+  selectedDishName : String
+  referenceUrl : String?
+  imageUrl : String?
+  isReplacement : Boolean
+  sortOrder : Int
+}
+entity "ContractSignature\ncontract_signatures" as ContractSignature {
+  id : String <<PK>>
+  contractId : String <<UQ, FK>>
+  signerId : String <<FK>>
+  signerName : String
+  signatureUrl : String
+  documentHash : String
+  consentVersion : String
+  ipAddress : String?
+  userAgent : String?
+  signedAt : DateTime
+}
+MenuCombo ||--o{ MenuDish
+User ||--o{ WeddingContract
+WeddingPackage ||--o{ WeddingContract
+MenuCombo |o--o{ WeddingContract
+WeddingContract ||--o{ ContractItem
+CatalogItem ||--o{ ContractItem
+WeddingContract ||--o{ ContractMenuItem
+MenuDish |o--o{ ContractMenuItem
+WeddingContract ||--o| ContractSignature
+User ||--o{ ContractSignature
+@enduml
+```
+
+### 4.31. ERD khoản thu, chứng từ và dữ liệu nhận tiệc
+
+![Hình SĐ-31. ERD khoản thu, chứng từ và dữ liệu nhận tiệc](so-do-bao-cao/erd-thanh-toan.svg)
+
+*Hình SĐ-31. ERD khoản thu, chứng từ và dữ liệu nhận tiệc.*
+
+**Thuyết minh:** Tên bảng, trường, khóa chính và quan hệ lấy từ schema Prisma. PK là khóa chính, FK là khóa ngoại, UQ là ràng buộc duy nhất ở mức trường; các ràng buộc ghép xem từ điển dữ liệu. Đầu nối biểu thị tùy chọn/bắt buộc và một/nhiều. Bảng tham chiếu có thể chỉ hiển thị khóa để giảm độ rộng. AuditLog.userId, EmailNotification.eventKey, DailyCapacity.date và payload webhook không được tự vẽ thành khóa ngoại khi schema không khai báo. Các bảng hạ tầng/di sản còn tồn tại không chứng minh có màn hình quản trị tương ứng.
+
+**Nguồn đối chiếu:** backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+}
+entity "WeddingContract\nwedding_contracts" as WeddingContract {
+  id : String <<PK>>
+  contractCode : String <<UQ>>
+  customerId : String <<FK>>
+  packageId : String <<FK>>
+  menuComboId : String? <<FK>>
+}
+entity "ContractPayment\ncontract_payments" as ContractPayment {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  transactionCode : String <<UQ>>
+  transferContent : String <<UQ>>
+  type : PaymentType
+  expectedAmount : Decimal
+  receivedAmount : Decimal
+  status : PaymentStatus
+  externalReference : String? <<UQ>>
+  paidAt : DateTime?
+  metadata : Json?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "BankTransaction\nbank_transactions" as BankTransaction {
+  id : String <<PK>>
+  providerReference : String <<UQ>>
+  provider : String
+  amount : Decimal?
+  paymentId : String? <<FK>>
+  requiresReview : Boolean
+  reviewReason : String?
+  payload : Json
+  createdAt : DateTime
+}
+entity "DailyCapacity\ndaily_capacities" as DailyCapacity {
+  id : String <<PK>>
+  date : DateTime <<UQ>>
+  maxEvents : Int
+  notes : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "CassoWebhookEvent\ncasso_webhook_events" as CassoWebhookEvent {
+  id : String <<PK>>
+  externalEventId : String <<UQ>>
+  payload : Json
+  signatureValid : Boolean
+  processed : Boolean
+  errorMessage : String?
+  createdAt : DateTime
+  processedAt : DateTime?
+}
+User ||--o{ WeddingContract
+WeddingContract ||--o{ ContractPayment
+ContractPayment |o--o{ BankTransaction
+@enduml
+```
+
+### 4.32. ERD ca làm, ảnh, chấm công và hư hại
+
+![Hình SĐ-32. ERD ca làm, ảnh, chấm công và hư hại](so-do-bao-cao/erd-hien-truong.svg)
+
+*Hình SĐ-32. ERD ca làm, ảnh, chấm công và hư hại.*
+
+**Thuyết minh:** Tên bảng, trường, khóa chính và quan hệ lấy từ schema Prisma. PK là khóa chính, FK là khóa ngoại, UQ là ràng buộc duy nhất ở mức trường; các ràng buộc ghép xem từ điển dữ liệu. Đầu nối biểu thị tùy chọn/bắt buộc và một/nhiều. Bảng tham chiếu có thể chỉ hiển thị khóa để giảm độ rộng. AuditLog.userId, EmailNotification.eventKey, DailyCapacity.date và payload webhook không được tự vẽ thành khóa ngoại khi schema không khai báo. Các bảng hạ tầng/di sản còn tồn tại không chứng minh có màn hình quản trị tương ứng.
+
+**Nguồn đối chiếu:** backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+}
+entity "WeddingContract\nwedding_contracts" as WeddingContract {
+  id : String <<PK>>
+  contractCode : String <<UQ>>
+  customerId : String <<FK>>
+  packageId : String <<FK>>
+  menuComboId : String? <<FK>>
+}
+entity "StaffRate\nstaff_rates" as StaffRate {
+  id : String <<PK>>
+  jobName : String <<UQ>>
+  description : String?
+  amount : Decimal
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "StaffAssignment\nstaff_assignments" as StaffAssignment {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  staffId : String <<FK>>
+  staffRateId : String <<FK>>
+  title : String
+  startTime : DateTime
+  endTime : DateTime
+  wageAmount : Decimal
+  status : AssignmentStatus
+  actualCheckin : DateTime?
+  actualCheckout : DateTime?
+  completionNotes : String?
+  paidAt : DateTime?
+  paidById : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "AssignmentPhoto\nassignment_photos" as AssignmentPhoto {
+  id : String <<PK>>
+  assignmentId : String <<FK>>
+  uploaderId : String <<FK>>
+  type : PhotoType
+  url : String
+  thumbnailUrl : String?
+  note : String?
+  createdAt : DateTime
+}
+entity "Attendance\nattendances" as Attendance {
+  id : String <<PK>>
+  assignmentId : String <<UQ, FK>>
+  workDate : DateTime
+  status : AttendanceStatus
+  reviewerId : String? <<FK>>
+  reviewedAt : DateTime?
+  rejectionReason : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "DamageReport\ndamage_reports" as DamageReport {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  assignmentId : String <<FK>>
+  reporterId : String <<FK>>
+  description : String
+  quantity : Int
+  estimatedCost : Decimal?
+  approvedCost : Decimal?
+  status : DamageStatus
+  reviewNote : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "DamageCostItem\ndamage_cost_items" as DamageCostItem {
+  id : String <<PK>>
+  damageReportId : String <<FK>>
+  description : String
+  amount : Decimal
+}
+User ||--o{ WeddingContract
+WeddingContract ||--o{ StaffAssignment
+User ||--o{ StaffAssignment
+StaffRate ||--o{ StaffAssignment
+StaffAssignment ||--o{ AssignmentPhoto
+User ||--o{ AssignmentPhoto
+StaffAssignment ||--o| Attendance
+User |o--o{ Attendance
+WeddingContract ||--o{ DamageReport
+StaffAssignment ||--o{ DamageReport
+User ||--o{ DamageReport
+DamageReport ||--o{ DamageCostItem
+@enduml
+```
+
+### 4.33. ERD hội thoại, kiến thức, FAQ và nội dung
+
+![Hình SĐ-33. ERD hội thoại, kiến thức, FAQ và nội dung](so-do-bao-cao/erd-noi-dung.svg)
+
+*Hình SĐ-33. ERD hội thoại, kiến thức, FAQ và nội dung.*
+
+**Thuyết minh:** Tên bảng, trường, khóa chính và quan hệ lấy từ schema Prisma. PK là khóa chính, FK là khóa ngoại, UQ là ràng buộc duy nhất ở mức trường; các ràng buộc ghép xem từ điển dữ liệu. Đầu nối biểu thị tùy chọn/bắt buộc và một/nhiều. Bảng tham chiếu có thể chỉ hiển thị khóa để giảm độ rộng. AuditLog.userId, EmailNotification.eventKey, DailyCapacity.date và payload webhook không được tự vẽ thành khóa ngoại khi schema không khai báo. Các bảng hạ tầng/di sản còn tồn tại không chứng minh có màn hình quản trị tương ứng.
+
+**Nguồn đối chiếu:** backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+  passwordHash : String
+  tokenVersion : Int
+  fullName : String
+  phone : String?
+  avatarUrl : String?
+  status : UserStatus
+  lastLoginAt : DateTime?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "ChatbotConversation\nchatbot_conversations" as ChatbotConversation {
+  id : String <<PK>>
+  userId : String? <<FK>>
+  title : String
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "ChatbotMessage\nchatbot_messages" as ChatbotMessage {
+  id : String <<PK>>
+  conversationId : String <<FK>>
+  role : ChatRole
+  content : String
+  media : Json?
+  clientRequestId : String?
+  createdAt : DateTime
+}
+entity "ChatbotFaq\nchatbot_faqs" as ChatbotFaq {
+  id : String <<PK>>
+  question : String
+  answer : String
+  keywords : String
+  isActive : Boolean
+  source : String?
+  approvedAt : DateTime?
+  effectiveFrom : DateTime?
+  effectiveUntil : DateTime?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "WebsiteFaq\nwebsite_faqs" as WebsiteFaq {
+  id : String <<PK>>
+  question : String
+  answer : String
+  isActive : Boolean
+  sortOrder : Int
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "SupportRequest\nsupport_requests" as SupportRequest {
+  id : String <<PK>>
+  userId : String? <<FK>>
+  name : String
+  email : String
+  phone : String?
+  message : String
+  status : SupportStatus
+  adminNote : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "SiteContent\nsite_contents" as SiteContent {
+  id : String <<PK>>
+  key : String <<UQ>>
+  section : String
+  label : String
+  type : SiteContentType
+  value : String
+  altText : String?
+  sortOrder : Int
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+User |o--o{ ChatbotConversation
+ChatbotConversation ||--o{ ChatbotMessage
+User |o--o{ SupportRequest
+@enduml
+```
+
+### 4.34. Kiến trúc thành phần ứng dụng
+
+![Hình SĐ-34. Kiến trúc thành phần ứng dụng](so-do-bao-cao/kt-thanh-phan.svg)
+
+*Hình SĐ-34. Kiến trúc thành phần ứng dụng.*
+
+**Thuyết minh:** Kiến trúc tách giao diện, API, xử lý nghiệp vụ và lưu trữ. Sơ đồ gộp lớp xử lý để dễ thuyết minh, không khẳng định mỗi hộp là một microservice độc lập. Ứng dụng backend hiện chạy trong một container.
+
+**Nguồn đối chiếu:** frontend/src/App.tsx; backend/src/app.ts; backend/src/services; backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+top to bottom direction
+package "Frontend React + TypeScript" {
+ [Trang công khai] as Public
+ [Khu vực khách hàng] as Customer
+ [Khu vực nhân viên] as Staff
+ [Khu vực quản trị] as Admin
+ [API client và phiên đăng nhập] as Client
+ Public --> Client
+ Customer --> Client
+ Staff --> Client
+ Admin --> Client
+}
+package "Backend Express + TypeScript" {
+ [REST routes] as Routes
+ [Xác thực, phân quyền, kiểm tra dữ liệu] as Guards
+ [Dịch vụ hợp đồng và tính giá] as Contract
+ [Dịch vụ thanh toán và quyết toán] as Payment
+ [Dịch vụ nhân sự và hiện trường] as Field
+ [Dịch vụ tư vấn chatbot] as Chat
+ [Dịch vụ email và OTP] as Email
+ [Prisma ORM] as ORM
+ Routes --> Guards
+ Guards --> Contract
+ Guards --> Payment
+ Guards --> Field
+ Guards --> Chat
+ Guards --> Email
+ Contract --> ORM
+ Payment --> ORM
+ Field --> ORM
+ Chat --> ORM
+ Email --> ORM
+}
+database "MySQL" as DB
+folder "Uploads" as Upload
+cloud "payOS / SMTP / AI / Maps" as External
+Client --> Routes : HTTPS / JSON / multipart
+ORM --> DB
+Field --> Upload
+Email --> External
+Payment --> External
+Chat --> External
+@enduml
+```
+
+### 4.35. Triển khai Docker trên VPS và các kết nối ngoài
+
+![Hình SĐ-35. Triển khai Docker trên VPS và các kết nối ngoài](so-do-bao-cao/kt-trien-khai.svg)
+
+*Hình SĐ-35. Triển khai Docker trên VPS và các kết nối ngoài.*
+
+**Thuyết minh:** Sơ đồ mô tả phương án đã thống nhất và các vai trò kết nối; không thay thế bằng chứng cấu hình origin hoặc đo tải. Frontend, backend và MySQL cùng VPS; không đưa Vercel, Aiven, Render hay Cloudinary vào kiến trúc vận hành. Đường SSH biểu diễn vận hành VPS.
+
+**Nguồn đối chiếu:** docker-compose.yml; nginx/nginx.conf; frontend/Dockerfile; backend/Dockerfile.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+top to bottom direction
+actor "Khách / nhân viên / quản trị" as U
+node "Thiết bị\nMáy tính / điện thoại" as Device {
+ artifact "Trình duyệt web" as Browser
+}
+cloud "Cloudflare\nDNS và HTTPS" as CF
+node "VPS Ubuntu Server 24.04 LTS\n2 vCPU, RAM 4 GB, SSD từ 30 GB" as VPS {
+ node "Docker Compose" {
+  node "Nginx reverse proxy" as Proxy
+  node "Frontend Nginx\nReact build tĩnh" as Front
+  node "Backend Node.js\nExpress REST API + email worker" as Back
+  database "MySQL 8.4" as DB
+  folder "mysql_data" as Data
+  folder "uploads_data" as Upload
+ }
+ Proxy --> Front : Trang và tài nguyên tĩnh
+ Proxy --> Back : /api và /uploads
+ Back --> DB : Prisma / mạng Docker
+ DB --> Data : Dữ liệu bền vững
+ Back --> Upload : Ảnh và chữ ký
+}
+cloud "payOS" as Pay
+cloud "SMTP" as SMTP
+cloud "API AI bên ngoài" as AI
+cloud "Google Maps API" as Maps
+actor "Người vận hành\nTermius" as Ops
+U --> Browser
+Browser --> CF : HTTPS greenwedding.ap.vn
+CF --> Proxy : Kết nối tới origin
+Back --> Pay : Tạo link / đồng bộ
+Pay --> CF : Webhook HTTPS có chữ ký
+Back --> SMTP : Gửi email
+Back --> AI : Yêu cầu tư vấn
+Browser --> Maps : Tính năng bản đồ khi cấu hình
+Ops --> VPS : SSH / SFTP\n(vận hành máy chủ)
+note bottom of DB
+  MySQL không công khai ra Internet.
+  Sao lưu cả database và uploads.
+end note
+@enduml
+```
+
+### 4.36. Trạng thái hợp đồng và điều kiện chuyển
+
+![Hình SĐ-36. Trạng thái hợp đồng và điều kiện chuyển](so-do-bao-cao/tt-trang-thai-hop-dong.svg)
+
+*Hình SĐ-36. Trạng thái hợp đồng và điều kiện chuyển.*
+
+**Thuyết minh:** Trạng thái phản ánh các điều kiện được kiểm tra trong source. Đủ cọc chưa đồng nghĩa trả hết hợp đồng. Nhánh hủy có tiền không được mô tả thành cơ chế tự hoàn cọc; đây là giới hạn phải trình bày rõ khi bảo vệ.
+
+**Nguồn đối chiếu:** backend/src/routes/contracts.routes.ts; backend/src/services/payment.service.ts; backend/prisma/schema.prisma.
+
+**Mã PlantUML để dựng và chỉnh sửa hình:**
+
+```plantuml
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+hide empty description
+[*] --> PENDING_DEPOSIT : Tạo hợp đồng theo luồng khách
+PENDING_DEPOSIT --> DEPOSITED : Đã ký và đủ cọc\n[đối soát hoặc thao tác hợp lệ]
+DEPOSITED --> APPROVED : Quản trị viên duyệt
+APPROVED --> IN_PROGRESS : Quản trị viên cho thực hiện
+IN_PROGRESS --> IN_PROGRESS : Chốt bàn giao, lưu snapshot\nvà tạo khoản còn lại nếu còn nợ
+IN_PROGRESS --> COMPLETED : Quản trị viên hoàn thành\n[đã bàn giao và hết nợ]
+PENDING_DEPOSIT --> CANCELLED : Khách hủy [chưa ký, chưa thu]\nhoặc quản trị theo kiểm tra
+PENDING_DEPOSIT --> REJECTED : Quản trị viên từ chối
+DEPOSITED --> CANCELLED : Quản trị viên hủy\n[qua kiểm tra nghiệp vụ]
+DEPOSITED --> REJECTED : Quản trị viên từ chối\n[qua kiểm tra nghiệp vụ]
+APPROVED --> CANCELLED : Quản trị viên hủy\n[chưa chốt bàn giao]
+IN_PROGRESS --> CANCELLED : Quản trị viên hủy\n[chưa chốt bàn giao]
+COMPLETED --> [*]
+CANCELLED --> [*]
+REJECTED --> [*]
+note right of IN_PROGRESS
+  Bàn giao là handedOverAt + settlement,
+  không phải enum HANDED_OVER.
+end note
+note bottom of CANCELLED
+  Hủy / từ chối không tự thực hiện hoàn tiền.
+  DRAFT tồn tại trong schema nhưng không phải
+  điểm bắt đầu của luồng khách hiện hành.
+end note
+@enduml
+```
+
+### 4.37. Quy cách đưa hình vào báo cáo Word
+
+Đặt hình ngay sau đoạn văn giới thiệu chức năng tương ứng; căn giữa và thêm chú thích bên dưới. Với use case tổng quát, sơ đồ triển khai và ERD nhiều trường, dùng một trang A4 ngang khi cần. Không thu cả sơ đồ nhiều bảng xuống một hình nhỏ làm mất khả năng đọc tên trường. Tách ERD theo sáu nhóm ở trên; sơ đồ Mermaid toàn bộ quan hệ ở phần cơ sở dữ liệu chỉ dùng để kiểm tra tổng thể.
+
+Use case chi tiết cần đặt cạnh đặc tả gồm: mã và tên; mục tiêu; tác nhân chính/phụ; tiền điều kiện; kích hoạt; luồng chính; luồng thay thế và ngoại lệ; hậu điều kiện; quy tắc nghiệp vụ. Biểu đồ tuần tự phải giữ thứ tự gọi, điều kiện alt/opt và ranh giới transaction khi có. Biểu đồ hoạt động cần giữ đúng làn trách nhiệm để không nhầm việc khách đề nghị với việc máy chủ xác nhận.
+
+Đối với ảnh giao diện, chụp màn hình phiên bản đang chạy và che thông tin nhạy cảm. Không dùng ảnh của ứng dụng khách sạn trong Word mẫu làm bằng chứng Green Wedding. Sơ đồ thiết kế, ảnh giao diện và ảnh minh chứng kiểm thử là ba loại hình khác nhau; không dùng sơ đồ để kết luận đã giao dịch ngân hàng hoặc đo tải thành công.
 
 ## 5. Các API tiêu biểu để phân tích trong báo cáo
 

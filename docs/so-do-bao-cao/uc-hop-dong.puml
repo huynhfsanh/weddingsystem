@@ -1,0 +1,45 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Khách hàng" as C
+actor "Quản trị viên" as A
+rectangle "Quản lý hợp đồng" {
+ usecase "Tạo hợp đồng" as Create
+ usecase "Kiểm tra công nợ\nhợp đồng trước" as Debt
+ usecase "Kiểm tra tối đa\n3 tiệc trong ngày" as Capacity
+ usecase "Tính lại giá và\nlưu lựa chọn tại thời điểm đặt" as Price
+ usecase "Chọn combo, đổi món\ntrong danh sách hợp lệ" as Menu
+ usecase "Ký hợp đồng" as Sign
+ usecase "Lưu ảnh chữ ký\nvà hash nội dung" as Hash
+ usecase "Tải PDF" as Pdf
+ usecase "Xem hợp đồng\ncủa mình" as View
+ usecase "Hủy trước ký\nvà chưa thu tiền" as Cancel
+ usecase "Duyệt và cập nhật\ntrạng thái hợp đồng" as Approve
+}
+C -- Create
+C -- Menu
+C -- Sign
+C -- Pdf
+C -- View
+C -- Cancel
+A -- Approve
+A -- Pdf
+Create ..> Debt : <<include>>
+Create ..> Capacity : <<include>>
+Create ..> Price : <<include>>
+Sign ..> Hash : <<include>>
+note bottom of Price
+  Một combo, âm thanh và ánh sáng
+  đã nằm trong giá gói.
+end note
+@enduml

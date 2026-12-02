@@ -1,0 +1,100 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "Role\nroles" as Role {
+  id : String <<PK>>
+  code : RoleCode <<UQ>>
+  name : String
+  description : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+  passwordHash : String
+  tokenVersion : Int
+  fullName : String
+  phone : String?
+  avatarUrl : String?
+  status : UserStatus
+  lastLoginAt : DateTime?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "RefreshToken\nrefresh_tokens" as RefreshToken {
+  id : String <<PK>>
+  userId : String <<FK>>
+  tokenHash : String <<UQ>>
+  expiresAt : DateTime
+  revokedAt : DateTime?
+  createdAt : DateTime
+}
+entity "PasswordResetToken\npassword_reset_tokens" as PasswordResetToken {
+  id : String <<PK>>
+  userId : String <<FK>>
+  tokenHash : String <<UQ>>
+  kind : String
+  attempts : Int
+  expiresAt : DateTime
+  usedAt : DateTime?
+  createdAt : DateTime
+}
+entity "EmailNotification\nemail_notifications" as EmailNotification {
+  id : String <<PK>>
+  eventKey : String <<UQ>>
+  recipient : String
+  subject : String
+  text : String
+  html : String
+  attempts : Int
+  nextAttemptAt : DateTime
+  lockedUntil : DateTime?
+  sentAt : DateTime?
+  lastErrorCode : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "Notification\nnotifications" as Notification {
+  id : String <<PK>>
+  userId : String <<FK>>
+  title : String
+  message : String
+  type : String
+  link : String?
+  readAt : DateTime?
+  createdAt : DateTime
+}
+entity "AuditLog\naudit_logs" as AuditLog {
+  id : String <<PK>>
+  userId : String?
+  action : String
+  entityType : String
+  entityId : String?
+  oldData : Json?
+  newData : Json?
+  ipAddress : String?
+  userAgent : String?
+  createdAt : DateTime
+}
+Role ||--o{ User
+User ||--o{ RefreshToken
+User ||--o{ PasswordResetToken
+User ||--o{ Notification
+@enduml

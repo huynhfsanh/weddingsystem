@@ -1,0 +1,37 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+control "Nghiệp vụ ký / thu tiền" as A
+database "MySQL EmailNotification" as D
+control "Email worker" as W
+participant "SMTP" as M
+actor "Khách hàng" as C
+group Cùng transaction nghiệp vụ
+ A -> D : Upsert eventKey duy nhất, nội dung thư, thời điểm gửi
+end
+loop Khi worker chạy, chu kỳ 30 giây
+ W -> D : Lấy tối đa 5 job đến hạn, chưa gửi, còn lượt thử
+ W -> D : Nhận quyền xử lý có thời hạn 120 giây
+ W -> M : Gửi email
+ alt SMTP chấp nhận
+  M --> C : Chuyển thư tới hộp thư người nhận
+  W -> D : Đánh dấu đã gửi, giải phóng quyền xử lý
+ else Lỗi gửi
+  W -> D : Tăng số lần thử, đặt lịch lùi, giới hạn 5 lần
+ end
+end
+note over W,M
+  SMTP chấp nhận và người dùng nhận thư
+  là hai mức bằng chứng khác nhau.
+end note
+@enduml

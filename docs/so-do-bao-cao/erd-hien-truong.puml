@@ -1,0 +1,111 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+}
+entity "WeddingContract\nwedding_contracts" as WeddingContract {
+  id : String <<PK>>
+  contractCode : String <<UQ>>
+  customerId : String <<FK>>
+  packageId : String <<FK>>
+  menuComboId : String? <<FK>>
+}
+entity "StaffRate\nstaff_rates" as StaffRate {
+  id : String <<PK>>
+  jobName : String <<UQ>>
+  description : String?
+  amount : Decimal
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "StaffAssignment\nstaff_assignments" as StaffAssignment {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  staffId : String <<FK>>
+  staffRateId : String <<FK>>
+  title : String
+  startTime : DateTime
+  endTime : DateTime
+  wageAmount : Decimal
+  status : AssignmentStatus
+  actualCheckin : DateTime?
+  actualCheckout : DateTime?
+  completionNotes : String?
+  paidAt : DateTime?
+  paidById : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "AssignmentPhoto\nassignment_photos" as AssignmentPhoto {
+  id : String <<PK>>
+  assignmentId : String <<FK>>
+  uploaderId : String <<FK>>
+  type : PhotoType
+  url : String
+  thumbnailUrl : String?
+  note : String?
+  createdAt : DateTime
+}
+entity "Attendance\nattendances" as Attendance {
+  id : String <<PK>>
+  assignmentId : String <<UQ, FK>>
+  workDate : DateTime
+  status : AttendanceStatus
+  reviewerId : String? <<FK>>
+  reviewedAt : DateTime?
+  rejectionReason : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "DamageReport\ndamage_reports" as DamageReport {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  assignmentId : String <<FK>>
+  reporterId : String <<FK>>
+  description : String
+  quantity : Int
+  estimatedCost : Decimal?
+  approvedCost : Decimal?
+  status : DamageStatus
+  reviewNote : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "DamageCostItem\ndamage_cost_items" as DamageCostItem {
+  id : String <<PK>>
+  damageReportId : String <<FK>>
+  description : String
+  amount : Decimal
+}
+User ||--o{ WeddingContract
+WeddingContract ||--o{ StaffAssignment
+User ||--o{ StaffAssignment
+StaffRate ||--o{ StaffAssignment
+StaffAssignment ||--o{ AssignmentPhoto
+User ||--o{ AssignmentPhoto
+StaffAssignment ||--o| Attendance
+User |o--o{ Attendance
+WeddingContract ||--o{ DamageReport
+StaffAssignment ||--o{ DamageReport
+User ||--o{ DamageReport
+DamageReport ||--o{ DamageCostItem
+@enduml

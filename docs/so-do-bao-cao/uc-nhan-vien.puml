@@ -1,0 +1,44 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+left to right direction
+actor "Nhân viên" as S
+actor "Quản trị viên" as A
+rectangle "Điều phối và hiện trường" {
+ usecase "Phân công / sửa ca" as Assign
+ usecase "Kiểm tra nhân viên,\nkhung giờ và xung đột" as Check
+ usecase "Xem ca được giao" as View
+ usecase "Tải ảnh từ thiết bị" as Upload
+ usecase "Check-in / check-out" as InOut
+ usecase "Kiểm tra ảnh và\ntrạng thái ca" as PhotoCheck
+ usecase "Báo cáo hư hại\nkèm ảnh nếu có" as Damage
+ usecase "Duyệt chi phí hư hại" as Review
+ usecase "Nghiệm thu ca" as Complete
+ usecase "Gửi yêu cầu chấm công" as Attend
+ usecase "Duyệt / từ chối\nyêu cầu chấm công" as AttendReview
+}
+A -- Assign
+A -- Review
+A -- Complete
+A -- AttendReview
+S -- View
+S -- Upload
+S -- InOut
+S -- Damage
+S -- Attend
+Assign ..> Check : <<include>>
+InOut ..> PhotoCheck : <<include>>
+note bottom of Attend
+  Chấm công độc lập với check-in/out.
+  Không mô tả thành hệ thống trả lương.
+end note
+@enduml

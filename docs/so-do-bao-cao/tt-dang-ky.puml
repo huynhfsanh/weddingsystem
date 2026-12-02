@@ -1,0 +1,35 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách truy cập" as U
+boundary "Giao diện đăng ký" as F
+control "Auth API" as A
+database "MySQL" as D
+U -> F : Nhập họ tên, email, điện thoại, mật khẩu
+F -> A : POST /api/auth/register
+activate A
+A -> A : Kiểm tra độ dài, định dạng email / điện thoại
+A -> D : Tìm email đã sử dụng và vai trò CUSTOMER
+alt Email trùng
+ A --> F : 409, email đã được sử dụng
+else Thiếu vai trò khởi tạo
+ A --> F : 503, hệ thống chưa sẵn sàng
+else Dữ liệu hợp lệ
+ A -> A : Hash mật khẩu với bcrypt
+ A -> D : Tạo User với vai trò CUSTOMER
+ A -> D : Lưu hash refresh token
+ A --> F : 201, tài khoản và phiên đăng nhập
+ F --> U : Chuyển tới khu vực khách hàng
+end
+deactivate A
+@enduml

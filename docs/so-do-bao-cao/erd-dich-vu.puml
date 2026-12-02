@@ -1,0 +1,90 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "WeddingPackage\nwedding_packages" as WeddingPackage {
+  id : String <<PK>>
+  name : String
+  slug : String <<UQ>>
+  style : String
+  description : String
+  imageUrl : String?
+  basePrice : Decimal
+  standardTables : Int
+  isFeatured : Boolean
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "PackageImage\npackage_images" as PackageImage {
+  id : String <<PK>>
+  packageId : String <<FK>>
+  url : String
+  altText : String?
+  sortOrder : Int
+  isCover : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "CatalogItem\ncatalog_items" as CatalogItem {
+  id : String <<PK>>
+  name : String
+  type : CatalogType
+  description : String?
+  imageUrl : String?
+  unit : String
+  unitPrice : Decimal
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "PackageCatalogItem\npackage_catalog_items" as PackageCatalogItem {
+  id : String <<PK>>
+  packageId : String <<FK>>
+  catalogItemId : String <<FK>>
+  quantity : Int
+  isRequired : Boolean
+}
+entity "MenuCombo\nmenu_combos" as MenuCombo {
+  id : String <<PK>>
+  code : String <<UQ>>
+  name : String
+  groupName : String
+  description : String?
+  pricePerTable : Decimal
+  sortOrder : Int
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "MenuDish\nmenu_dishes" as MenuDish {
+  id : String <<PK>>
+  comboId : String <<FK>>
+  name : String
+  referenceUrl : String?
+  imageUrl : String?
+  description : String?
+  sortOrder : Int
+  isActive : Boolean
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+WeddingPackage ||--o{ PackageImage
+WeddingPackage ||--o{ PackageCatalogItem
+CatalogItem ||--o{ PackageCatalogItem
+MenuCombo ||--o{ MenuDish
+@enduml

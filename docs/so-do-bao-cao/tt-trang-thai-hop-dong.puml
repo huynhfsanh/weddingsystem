@@ -1,0 +1,38 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+hide empty description
+[*] --> PENDING_DEPOSIT : Tạo hợp đồng theo luồng khách
+PENDING_DEPOSIT --> DEPOSITED : Đã ký và đủ cọc\n[đối soát hoặc thao tác hợp lệ]
+DEPOSITED --> APPROVED : Quản trị viên duyệt
+APPROVED --> IN_PROGRESS : Quản trị viên cho thực hiện
+IN_PROGRESS --> IN_PROGRESS : Chốt bàn giao, lưu snapshot\nvà tạo khoản còn lại nếu còn nợ
+IN_PROGRESS --> COMPLETED : Quản trị viên hoàn thành\n[đã bàn giao và hết nợ]
+PENDING_DEPOSIT --> CANCELLED : Khách hủy [chưa ký, chưa thu]\nhoặc quản trị theo kiểm tra
+PENDING_DEPOSIT --> REJECTED : Quản trị viên từ chối
+DEPOSITED --> CANCELLED : Quản trị viên hủy\n[qua kiểm tra nghiệp vụ]
+DEPOSITED --> REJECTED : Quản trị viên từ chối\n[qua kiểm tra nghiệp vụ]
+APPROVED --> CANCELLED : Quản trị viên hủy\n[chưa chốt bàn giao]
+IN_PROGRESS --> CANCELLED : Quản trị viên hủy\n[chưa chốt bàn giao]
+COMPLETED --> [*]
+CANCELLED --> [*]
+REJECTED --> [*]
+note right of IN_PROGRESS
+  Bàn giao là handedOverAt + settlement,
+  không phải enum HANDED_OVER.
+end note
+note bottom of CANCELLED
+  Hủy / từ chối không tự thực hiện hoàn tiền.
+  DRAFT tồn tại trong schema nhưng không phải
+  điểm bắt đầu của luồng khách hiện hành.
+end note
+@enduml

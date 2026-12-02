@@ -1,0 +1,58 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Quản trị viên|
+start
+:Nghiệm thu ca;\nduyệt hoặc từ chối báo cáo hư hại;
+:Yêu cầu chốt bàn giao;
+|Hệ thống|
+if (Đã chốt trước đó?) then (Có)
+ :Trả biên bản cũ;
+ stop
+else (Chưa)
+ if (Đã ký, IN_PROGRESS,\nđã đến thời gian tiệc?) then (Có)
+  if (Có ca hoàn tất,\nkhông ca chưa nghiệm thu?) then (Có)
+   if (Hư hại đã xử lý hết,\nchi phí duyệt hợp lệ?) then (Có)
+    :Tổng quyết toán = giá đã ký +\ntổng hư hại được duyệt;
+    :Còn phải trả = max(0, tổng quyết toán - đã thu);
+    :Lưu snapshot và handedOverAt;\nđóng khoản còn lại cũ;
+    if (Còn tiền phải trả?) then (Có)
+     :Tạo yêu cầu FINAL_SETTLEMENT;
+     |Khách hàng|
+     :Thanh toán khoản còn lại;
+     |Hệ thống|
+     :Ghi nhận giao dịch hợp lệ;
+    endif
+   else (Không)
+    :Từ chối chốt, nêu lỗi hư hại;
+    stop
+   endif
+  else (Không)
+   :Từ chối chốt, yêu cầu hoàn tất ca;
+   stop
+  endif
+ else (Không)
+  :Từ chối chốt, nêu điều kiện hợp đồng;
+  stop
+ endif
+endif
+|Quản trị viên|
+:Yêu cầu hoàn thành hợp đồng;
+|Hệ thống|
+if (Đã bàn giao và hết nợ?) then (Có)
+ :Chuyển COMPLETED;
+else (Không)
+ :Giữ trạng thái, thông báo còn nghĩa vụ;
+endif
+stop
+@enduml

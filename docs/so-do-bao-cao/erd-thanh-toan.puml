@@ -1,0 +1,78 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+}
+entity "WeddingContract\nwedding_contracts" as WeddingContract {
+  id : String <<PK>>
+  contractCode : String <<UQ>>
+  customerId : String <<FK>>
+  packageId : String <<FK>>
+  menuComboId : String? <<FK>>
+}
+entity "ContractPayment\ncontract_payments" as ContractPayment {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  transactionCode : String <<UQ>>
+  transferContent : String <<UQ>>
+  type : PaymentType
+  expectedAmount : Decimal
+  receivedAmount : Decimal
+  status : PaymentStatus
+  externalReference : String? <<UQ>>
+  paidAt : DateTime?
+  metadata : Json?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "BankTransaction\nbank_transactions" as BankTransaction {
+  id : String <<PK>>
+  providerReference : String <<UQ>>
+  provider : String
+  amount : Decimal?
+  paymentId : String? <<FK>>
+  requiresReview : Boolean
+  reviewReason : String?
+  payload : Json
+  createdAt : DateTime
+}
+entity "DailyCapacity\ndaily_capacities" as DailyCapacity {
+  id : String <<PK>>
+  date : DateTime <<UQ>>
+  maxEvents : Int
+  notes : String?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "CassoWebhookEvent\ncasso_webhook_events" as CassoWebhookEvent {
+  id : String <<PK>>
+  externalEventId : String <<UQ>>
+  payload : Json
+  signatureValid : Boolean
+  processed : Boolean
+  errorMessage : String?
+  createdAt : DateTime
+  processedAt : DateTime?
+}
+User ||--o{ WeddingContract
+WeddingContract ||--o{ ContractPayment
+ContractPayment |o--o{ BankTransaction
+@enduml

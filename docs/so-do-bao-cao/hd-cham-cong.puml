@@ -1,0 +1,41 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+!pragma useVerticalIf on
+|Nhân viên|
+start
+:Mở danh sách ca theo tháng;
+:Chọn ca của mình và gửi yêu cầu chấm công;
+|Hệ thống|
+:Kiểm tra quyền, ngày và điều kiện ca\ntheo attendance service;
+if (Được ghi nhận?) then (Có)
+ :Lưu yêu cầu chờ duyệt;
+else (Không)
+ :Thông báo lý do;
+ stop
+endif
+|Quản trị viên|
+:Xem ca và bằng chứng liên quan;
+if (Đồng ý?) then (Có)
+ :Phê duyệt;
+ |Hệ thống|
+ :Lưu APPROVED và người / thời điểm duyệt;
+else (Không)
+ |Quản trị viên|
+ :Từ chối và ghi lý do;
+ |Hệ thống|
+ :Lưu REJECTED và thông tin xét duyệt;
+endif
+|Nhân viên|
+:Xem kết quả chấm công;
+stop
+@enduml

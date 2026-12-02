@@ -1,0 +1,46 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Người dùng đăng nhập" as U
+boundary "Cửa sổ chatbot" as F
+control "Chatbot route / service" as A
+database "MySQL" as D
+participant "API AI ngoài VPS" as AI
+U -> F : Hỏi gói 50k / menu có gà, tôm / ngày tổ chức
+F -> A : Gửi message và requestId trong hội thoại
+activate A
+A -> D : Kiểm tra hội thoại thuộc người dùng và requestId
+alt Có câu trả lời cho requestId
+ D --> A : Câu trả lời đã lưu
+ A --> F : Trả lại, không sinh câu trả lời lần hai
+else Câu hỏi mới
+ A -> D : Lưu câu hỏi USER
+ A -> A : Đọc ngữ cảnh, nhận ý định và chuẩn hóa tiền / ngày / món
+ alt Hỏi gói, món, lịch hoặc dữ liệu có quy tắc
+  A -> D : Truy vấn dữ liệu đang hoạt động, đúng quyền
+  A -> A : Lọc ngân sách, tìm món, kiểm tra lịch, tính giá
+ else Câu hỏi mở phù hợp
+  A -> D : Lấy kiến thức / ví dụ liên quan
+  A -> AI : Câu hỏi, ngữ cảnh đã chọn và giới hạn trả lời
+  alt API lỗi hoặc không có kết quả
+   A -> A : Dùng câu trả lời dự phòng dựa trên dữ liệu
+  else Có kết quả
+   AI --> A : Nội dung tư vấn
+  end
+ end
+ A -> D : Lưu câu trả lời ASSISTANT và media
+ A --> F : Nội dung, ảnh / thẻ phù hợp và chế độ trả lời
+ F --> U : Hiển thị tư vấn và hỏi bổ sung khi thiếu dữ kiện
+end
+deactivate A
+@enduml

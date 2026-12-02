@@ -1,0 +1,114 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+skinparam nodesep 45
+skinparam ranksep 50
+hide circle
+hide methods
+skinparam linetype ortho
+left to right direction
+entity "User\nusers" as User {
+  id : String <<PK>>
+  roleId : String <<FK>>
+  email : String <<UQ>>
+}
+entity "WeddingPackage\nwedding_packages" as WeddingPackage {
+  id : String <<PK>>
+  slug : String <<UQ>>
+}
+entity "MenuCombo\nmenu_combos" as MenuCombo {
+  id : String <<PK>>
+  code : String <<UQ>>
+}
+entity "MenuDish\nmenu_dishes" as MenuDish {
+  id : String <<PK>>
+  comboId : String <<FK>>
+}
+entity "CatalogItem\ncatalog_items" as CatalogItem {
+  id : String <<PK>>
+}
+entity "WeddingContract\nwedding_contracts" as WeddingContract {
+  id : String <<PK>>
+  contractCode : String <<UQ>>
+  customerId : String <<FK>>
+  packageId : String <<FK>>
+  menuComboId : String? <<FK>>
+  hostName : String
+  hostPhone : String
+  tableCount : Int
+  setupDate : DateTime
+  eventDate : DateTime
+  address : String
+  formattedAddress : String?
+  latitude : Decimal?
+  longitude : Decimal?
+  placeId : String?
+  notes : String?
+  pricingVersion : Int
+  subtotal : Decimal
+  totalAmount : Decimal
+  depositRate : Decimal
+  depositAmount : Decimal
+  paidAmount : Decimal
+  remainingAmount : Decimal
+  damageAmount : Decimal
+  handedOverAt : DateTime?
+  settlement : Json?
+  status : ContractStatus
+  approvedAt : DateTime?
+  createdAt : DateTime
+  updatedAt : DateTime
+}
+entity "ContractItem\ncontract_items" as ContractItem {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  catalogItemId : String <<FK>>
+  itemName : String
+  itemType : CatalogType
+  unitPrice : Decimal
+  quantity : Int
+  lineTotal : Decimal
+}
+entity "ContractMenuItem\ncontract_menu_items" as ContractMenuItem {
+  id : String <<PK>>
+  contractId : String <<FK>>
+  sourceDishId : String? <<FK>>
+  originalDishName : String
+  selectedDishName : String
+  referenceUrl : String?
+  imageUrl : String?
+  isReplacement : Boolean
+  sortOrder : Int
+}
+entity "ContractSignature\ncontract_signatures" as ContractSignature {
+  id : String <<PK>>
+  contractId : String <<UQ, FK>>
+  signerId : String <<FK>>
+  signerName : String
+  signatureUrl : String
+  documentHash : String
+  consentVersion : String
+  ipAddress : String?
+  userAgent : String?
+  signedAt : DateTime
+}
+MenuCombo ||--o{ MenuDish
+User ||--o{ WeddingContract
+WeddingPackage ||--o{ WeddingContract
+MenuCombo |o--o{ WeddingContract
+WeddingContract ||--o{ ContractItem
+CatalogItem ||--o{ ContractItem
+WeddingContract ||--o{ ContractMenuItem
+MenuDish |o--o{ ContractMenuItem
+WeddingContract ||--o| ContractSignature
+User ||--o{ ContractSignature
+@enduml

@@ -1,0 +1,42 @@
+@startuml
+skinparam monochrome true
+skinparam shadowing false
+skinparam backgroundColor white
+skinparam defaultFontName Arial
+skinparam defaultFontSize 14
+skinparam ArrowColor black
+skinparam roundcorner 8
+skinparam dpi 150
+skinparam maxMessageSize 230
+skinparam sequenceMessageAlign center
+hide footbox
+autonumber
+actor "Khách hàng" as C
+boundary "Màn hình ký" as F
+control "Contracts API" as A
+database "MySQL" as D
+collections "Volume uploads" as V
+participant "Email worker" as W
+participant "SMTP" as M
+C -> F : Xem nội dung, vẽ chữ ký, chấp thuận
+F -> A : POST /api/contracts/{id}/signature (multipart)
+activate A
+A -> D : Kiểm tra chính chủ, trạng thái và chữ ký hiện có
+alt Không đủ điều kiện
+ A --> F : 4xx, không chấp nhận ký
+else Có thể ký
+ A -> V : Lưu ảnh chữ ký hợp lệ
+ A -> A : Tạo snapshot nội dung và hash
+ group Transaction
+  A -> D : Lưu ContractSignature và thời điểm ký
+  A -> D : Upsert email outbox theo mã hợp đồng
+ end
+ A --> F : Hợp đồng đã ký
+ F --> C : Hiển thị chữ ký và bước thanh toán
+end
+deactivate A
+W -> D : Nhận job đến hạn
+W -> M : Gửi email hợp đồng đã ký
+M --> C : Thư xác nhận
+W -> D : Cập nhật gửi thành công / lịch thử lại
+@enduml
