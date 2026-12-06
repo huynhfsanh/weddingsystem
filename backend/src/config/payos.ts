@@ -13,6 +13,6 @@ export const getPayOS = () => {
   if (!payosEnabled || !clientId || !apiKey || !checksumKey) {
     throw new Error("payOS chua duoc cau hinh");
   }
-  client ??= new PayOS({ clientId, apiKey, checksumKey, logLevel: "error" });
+  client ??= new PayOS({ clientId, apiKey, checksumKey, logLevel: "error", timeout: 10000, maxRetries: 0 });
   return client;
 };

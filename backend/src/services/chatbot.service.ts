@@ -9,7 +9,8 @@ import { getIncludedEquipment, withIncludedEquipment } from "./package-benefits.
 import { MAX_EVENTS_PER_DAY } from "../domain/booking-policy.js";
 import { extractMoneyMentions, extractPackagePriceFilter } from "../domain/vietnamese-money.js";
 import { matchChatbotExample, relevantChatbotExamples } from "../domain/chatbot-examples.js";
-import { extractDishQuery, searchMenuDishes, isDietaryDishRequest } from "../domain/chatbot-menu-search.js";
+import { extractDishQuery, searchMenuDishes, isDietaryDishRequest, isAdditionalDishRequest } from "../domain/chatbot-menu-search.js";
+import { hasPackagePhrase } from "../domain/chatbot-language.js";
 
 export type ChatIntent = "GREETING" | "PACKAGE" | "MENU" | "CONTRACT" | "PAYMENT" | "AVAILABILITY" | "POLICY" | "PROCESS" | "CONTACT" | "GENERAL";
 export interface ChatbotMedia { url: string; title: string; altText: string }
@@ -72,32 +73,41 @@ export const answerChatMessage = async (message: string, recentMessages: History
     getIncludedEquipment(),
   ]);
   const packages = packageRecords.map((pkg) => withIncludedEquipment(pkg, equipment));
+  const dishNames = menus.flatMap((m) => m.dishes.map((d) => d.name));
   const needs = extractNeeds([...history, { role: "USER", content: message }], {
-    packages: packages.map((p) => p.name), styles: packages.map((p) => p.style), menus: menus.map((m) => m.name), optionalItems: packages.flatMap((p) => p.packageItems.filter((i) => !i.isRequired).map((i) => i.catalogItem.name)),
+    packages: packages.map((p) => p.name), styles: packages.map((p) => p.style), menus: menus.map((m) => m.name), dishes: dishNames, optionalItems: packages.flatMap((p) => p.packageItems.filter((i) => !i.isRequired).map((i) => i.catalogItem.name)),
   });
   const turnNeeds = extractNeeds([{ role: "USER", content: message }], { packages: packages.map((p) => p.name), menus: menus.map((m) => m.name), optionalItems: packages.flatMap((p) => p.packageItems.map((i) => i.catalogItem.name)) });
-  const dishNames = menus.flatMap((m) => m.dishes.map((d) => d.name));
-  if (isDietaryDishRequest(message) && !turnNeeds.packageName && !turnNeeds.tableCount && turnNeeds.budget === undefined) {
+  const hasEstimateParameters = turnNeeds.tableCount !== undefined || turnNeeds.budget !== undefined || turnNeeds.priceFilter !== undefined || /\b(?:bao gia|chi phi|gia bao nhieu)\b/.test(current);
+  const quotationFollowup = trainedTopic === "PACKAGE" && /\b(?:bao.*tong|tong.*tien coc|tong het|so ban van vay)\b/.test(current);
+  const requestingPackageEstimate = hasEstimateParameters || quotationFollowup || turnNeeds.packageName !== undefined || (intents.includes("PACKAGE") && /\b(?:tu van|chon goi|dat goi|dat tiec|tim goi|gia goi)\b/.test(current));
+  let dishAdvice: ChatbotAnswer | undefined;
+  let dishQuery = extractDishQuery(message, dishNames);
+  if (isDietaryDishRequest(message) && !dishQuery && !turnNeeds.packageName && !turnNeeds.tableCount && turnNeeds.budget === undefined) {
     return { content: "Mình ghi nhận yêu cầu kiêng món hoặc chế độ ăn đặc biệt của bạn. Dữ liệu hiện chỉ có tên món, chưa đủ thành phần để khẳng định một combo hoàn toàn không chứa nguyên liệu đó; mình không thể bảo đảm an toàn dị ứng. Nhân viên cần xác minh thành phần và cách chế biến trước khi chốt. Bạn cho biết cụ thể nguyên liệu cần tránh và combo đang quan tâm nhé.", media: [], mode: "DATABASE" };
   }
-  let dishQuery = extractDishQuery(message, dishNames);
-  if (!dishQuery && !/\b(?:hop dong|goi cuoi|thanh toan|ma qr|hu hai|lich|ngay to chuc)\b/.test(current) && /^(?:gui|cho|xem|them|anh|hinh|mon do|combo do)/.test(current) && /\b(?:anh|hinh|mon do)\b/.test(current)) {
+  if (dishQuery && isAdditionalDishRequest(message) && needs.dishQuery) dishQuery = needs.dishQuery;
+  if (!dishQuery && requestingPackageEstimate && needs.dishQuery && !isDietaryDishRequest(message)) dishQuery = needs.dishQuery;
+  if (!dishQuery && !intents.some(intent => ["CONTRACT", "PAYMENT", "POLICY", "AVAILABILITY", "PROCESS", "CONTACT"].includes(intent)) && !/\b(?:hop dong|goi cuoi|thanh toan|ma qr|hu hai|lich|ngay to chuc)\b/.test(current) && /^(?:co|gui|cho|xem|them|anh|hinh|mon do|combo do)/.test(current) && /\b(?:anh|hinh|mon do)\b/.test(current)) {
     const previous = [...history].reverse().find((m) => m.role.toUpperCase() === "USER" && extractDishQuery(m.content, dishNames));
-    if (previous) dishQuery = extractDishQuery(previous.content, dishNames);
+    if (previous) dishQuery = needs.dishQuery ?? extractDishQuery(previous.content, dishNames);
   }
   if (dishQuery) {
     const specificMenu = turnNeeds.menuName || (["combo do", "thuc don do", "menu do"].some((phrase) => hasPhrase(current, phrase)) ? needs.menuName : undefined);
     const scope = specificMenu ? menus.filter((m) => m.name === specificMenu) : menus;
     const matches = searchMenuDishes(scope, dishQuery);
     const requested = dishQuery.terms.join(dishQuery.all ? " và " : " hoặc ");
-    if (!matches.length) return { content: `Chưa tìm thấy ${specificMenu ? `món phù hợp trong ${specificMenu}` : "combo đang hoạt động"} có ${requested}${dishQuery.all ? " cùng trong một combo" : ""} theo tên món đang lưu. Bạn muốn tìm món khác hoặc để nhân viên kiểm tra thêm không?`, media: [], mode: "DATABASE" };
+    if (!matches.length) dishAdvice = { content: `Chưa tìm thấy ${specificMenu ? `món phù hợp trong ${specificMenu}` : "combo đang hoạt động"} có ${requested}${dishQuery.all ? " cùng trong một combo" : ""} theo tên món đang lưu. Bạn muốn tìm món khác hoặc để nhân viên kiểm tra thêm không?`, media: [], mode: "DATABASE" };
     const images: ChatbotMedia[] = [];
     const found = matches.slice(0, 5).map(({ menu, dishes }) => {
       for (const dish of dishes) if (dish.imageUrl && images.length < 6 && !images.some((i) => i.url === dish.imageUrl)) images.push({ url: dish.imageUrl, title: `${dish.name} — ${menu.name}`, altText: dish.name });
       return `• ${menu.groupName} — ${menu.name}: ${dishes.map((d) => d.name).join(", ")}.`;
     });
-    return { content: `Mình tìm thấy ${matches.length} combo có ${requested}${dishQuery.all ? " cùng trong một combo" : ""}${specificMenu ? ` trong phạm vi ${specificMenu}` : ""}:\n${found.join("\n")}${matches.length > 5 ? "\nĐang hiển thị 5 combo đầu tiên phù hợp." : ""}\n\nĐây là kết quả theo tên món trong dữ liệu thực đơn. Một combo bạn chọn đã nằm trong giá gói, không phụ thu. Bạn muốn xem đầy đủ combo nào?${images.length ? " Ảnh món có sẵn được gửi kèm bên dưới." : " Các món tìm thấy chưa có ảnh được cấu hình."}`, media: images, mode: "DATABASE" };
+    if (matches.length) dishAdvice = { content: `Mình tìm thấy ${matches.length} combo có ${requested}${dishQuery.all ? " cùng trong một combo" : ""}${specificMenu ? ` trong phạm vi ${specificMenu}` : ""}:\n${found.join("\n")}${matches.length > 5 ? "\nĐang hiển thị 5 combo đầu tiên phù hợp." : ""}\n\nĐây là kết quả theo tên món trong dữ liệu thực đơn. Một combo bạn chọn đã nằm trong giá gói, không phụ thu. Bạn muốn xem đầy đủ combo nào?${images.length ? " Ảnh món có sẵn được gửi kèm bên dưới." : " Các món tìm thấy chưa có ảnh được cấu hình."}`, media: images, mode: "DATABASE" };
+    if (dishAdvice && dishQuery.excludedTerms?.length) dishAdvice.content += `\n\nĐã loại các combo có tên món chứa ${dishQuery.excludedTerms.join(", ")}. Đây chỉ là lọc theo tên món, không thể bảo đảm an toàn dị ứng; nhân viên cần xác minh thành phần và cách chế biến.`;
+    if (dishAdvice && !requestingPackageEstimate) return dishAdvice;
   }
+  const withDishAdvice = (content: string, images: ChatbotMedia[]): ChatbotAnswer => ({ content: [content, dishAdvice?.content].filter(Boolean).join("\n\n"), media: [...images, ...(dishAdvice?.media ?? [])].filter((item, index, all) => all.findIndex((other) => other.url === item.url) === index).slice(0, 6), mode: "DATABASE" });
   if (hasPhrase(current, "hop dong cu") && !/\b(?:GW|HD|HĐ)-/iu.test(message)) needs.contractCode = undefined;
   if (/\b(?:GW|HD|HĐ)-[\p{L}\p{N}-]+/iu.test(message) && !intents.includes("CONTRACT")) intents.push("CONTRACT");
   const lastUser = history.filter((m) => m.role.toUpperCase() === "USER").at(-1);
@@ -107,13 +117,20 @@ export const answerChatMessage = async (message: string, recentMessages: History
   const sections: string[] = [];
   const addMedia = (url: string | null, title: string) => { if (url && media.length < 6 && !media.some((m) => m.url === url)) media.push({ url, title, altText: title }); };
   const contact = `Bạn có thể liên hệ nhân viên ${env.BUSINESS_NAME} qua ${env.BUSINESS_PHONE} hoặc ${env.BUSINESS_EMAIL} để xác minh.`;
+  if (trainedTopic === "LOOK_ONLY") return { content: "Mình ghi nhận bạn chỉ đang hỏi lịch, chưa đặt hoặc giữ chỗ. Kết quả lịch là thông tin tại thời điểm kiểm tra; khi chốt, bạn cần tạo hợp đồng để hệ thống kiểm tra lại số suất còn nhận.", media: [], mode: "DATABASE" };
+  if (trainedTopic === "PRICE_BASIS") {
+    const reference = moneyMentions[0] ? packages.find(p => Number(p.basePrice) === moneyMentions[0]!.value) : packages.find(p => p.name === needs.packageName);
+    const explanation = reference ? `${reference.name}: giá niêm yết ${money(Number(reference.basePrice))} cho ${reference.standardTables} bàn chuẩn.${needs.tableCount ? ` Với ${needs.tableCount} bàn, phần giá gói = ${money(Number(reference.basePrice))} × ${needs.tableCount} ÷ ${reference.standardTables} = ${money(calculateContractPricing({ basePrice: Number(reference.basePrice), standardTables: reference.standardTables, tableCount: needs.tableCount, items: [], depositRate: env.DEFAULT_DEPOSIT_RATE }).packageAmount)}.` : ""}` : "Giá niêm yết trên web áp dụng cho số bàn chuẩn ghi ở từng gói; chưa phải đơn giá một bàn. Phần giá gói = giá niêm yết × số bàn bạn chọn ÷ số bàn chuẩn, làm tròn đến đồng.";
+    return { content: `${explanation} Giá đã gồm một combo thực đơn, âm thanh và ánh sáng; tùy chọn khác chỉ cộng khi bạn chọn.`, media: [], mode: "DATABASE" };
+  }
   const bookingRules = trainedTopic === "BOOKING_RULES" || ["hop dong moi", "dat them", "dat nhieu hop dong", "hop dong tiep theo", "toi da bao nhieu tiec", "moi ngay nhan bao nhieu"].some((p) => hasPhrase(current, p));
   if (bookingRules) sections.push(`Mỗi ngày Green Wedding nhận tối đa ${MAX_EVENTS_PER_DAY} tiệc; khi đủ lịch, yêu cầu tiếp theo sẽ báo full show. Bạn chỉ được tạo hợp đồng mới khi đã thanh toán đủ các hợp đồng trước chưa hủy hoặc từ chối. Sau khi thanh toán đủ, bạn được đặt ngay, không cần chờ thêm ngày; vẫn cần ngày còn lịch và thông tin hợp đồng hợp lệ.`);
-  const financial = !bookingRules && (intents.includes("PAYMENT") || intents.includes("CONTRACT")) && (!intents.includes("POLICY") || Boolean(turnNeeds.contractCode) || hasPhrase(current, "cua toi"));
+  let financial = !bookingRules && (intents.includes("PAYMENT") || intents.includes("CONTRACT")) && (!intents.includes("POLICY") || Boolean(turnNeeds.contractCode) || hasPhrase(current, "cua toi"));
   // Trả đúng câu hỏi về quyền lợi/quy trình, không kéo khách sang tra cứu tài khoản.
   const asks = (...phrases: string[]) => phrases.some((p) => hasPhrase(current, p));
-  const publicHowTo = trainedTopic && ["CASH", "MENU_CHANGE", "SIGNING", "DOWNLOAD", "TRANSFER_HELP", "DEPOSIT", "FINAL_PAYMENT"].includes(trainedTopic);
+  const publicHowTo = trainedTopic && ["CASH", "MENU_CHANGE", "SIGNING", "DOWNLOAD", "TRANSFER_HELP", "DEPOSIT", "FINAL_PAYMENT", "QR_ERROR", "OVERPAYMENT"].includes(trainedTopic);
   const personalLookup = trainedTopic === "PAYMENT_DELAY" || Boolean(turnNeeds.contractCode) || (!publicHowTo && asks("cua toi", "toi da chuyen", "da chuyen khoan", "da tra", "trang thai", "kiem tra giao dich"));
+  if (requestingPackageEstimate && !personalLookup) financial = false;
   const includedQuestion = trainedTopic === "INCLUSIONS" || (asks("am thanh", "anh sang", "thuc don", "combo") && asks("bao gom", "mat phi", "mat them", "tinh them", "phu thu", "mien phi", "nam trong goi", "goi nay", "goi cuoi"));
   const depositQuestion = trainedTopic === "DEPOSIT" || (asks("dat coc", "tien coc", "coc") && asks("bao nhieu", "phan tram", "khi nao", "truoc hay sau", "can ky"));
   const finalPaymentQuestion = trainedTopic === "FINAL_PAYMENT" || asks("ban giao", "quyet toan", "hu hai", "boi thuong") || (asks("con lai", "con thieu") && asks("khi nao", "sau tiec", "tra the nao", "thanh toan the nao"));
@@ -121,16 +138,18 @@ export const answerChatMessage = async (message: string, recentMessages: History
     const focused: string[] = [];
     if (includedQuestion) focused.push("Giá gói cưới đã bao gồm một combo thực đơn bạn chọn, âm thanh và ánh sáng. Chọn hoặc đổi giữa các combo đang hoạt động không mất thêm phí. Các hạng mục tùy chọn khác chỉ cộng tiền khi bạn chủ động chọn; hệ thống hiển thị trước khi xác nhận hợp đồng.");
     if (depositQuestion) focused.push(`Bạn ký hợp đồng điện tử trước rồi thanh toán cọc ${env.DEFAULT_DEPOSIT_RATE}% giá trị hợp đồng. Có thể chuyển khoản theo QR/nội dung của khoản thu hoặc nộp tiền mặt để Admin xác nhận bằng phiếu thu. Phần còn lại được quyết toán khi bàn giao sau tiệc.`);
-    if (finalPaymentQuestion) focused.push("Sau tiệc, Admin nghiệm thu các ca và duyệt hoặc từ chối từng báo cáo hư hại, rồi chốt bàn giao. Số cần thanh toán = giá trị hợp đồng + tổng chi phí hư hại được duyệt − số tiền đã nhận (tối thiểu 0 đồng). Báo cáo chưa duyệt hoặc bị từ chối không tự cộng tiền. Bạn xem bảng quyết toán và khoản thanh toán phần còn lại trong Hợp đồng → Thanh toán; chuyển khoản hoặc nộp tiền mặt có phiếu thu. Chỉ hoàn thành hợp đồng sau khi chốt bàn giao và thanh toán đủ.");
-    if (focused.length) return { content: focused.join("\n\n"), media: [], mode: "DATABASE" };
+    if (finalPaymentQuestion) focused.push("Sau tiệc, chúng tôi nghiệm thu các ca và duyệt hoặc từ chối từng báo cáo hư hại, rồi chốt bàn giao. Số cần thanh toán = giá trị hợp đồng + tổng chi phí hư hại được duyệt − số tiền đã nhận (tối thiểu 0 đồng). Báo cáo chưa duyệt hoặc bị từ chối không tự cộng tiền. Bạn xem bảng quyết toán và khoản thanh toán phần còn lại trong Hợp đồng → Thanh toán; chuyển khoản hoặc nộp tiền mặt có phiếu thu. Ảnh hư hại nếu có được xem trong hợp đồng của bạn; chatbot không tự tạo ảnh minh chứng. Chỉ hoàn thành hợp đồng sau khi chốt bàn giao và thanh toán đủ.");
+    if (focused.length && !hasEstimateParameters && !dishAdvice) return { content: focused.join("\n\n"), media: [], mode: "DATABASE" };
     const howTo: Partial<Record<NonNullable<typeof trainedTopic>, string>> = {
       CASH: "Có thể nộp tiền mặt trực tiếp tại Green Wedding. Bạn cung cấp mã hợp đồng, nộp số tiền thực tế và nhận phiếu thu. Chỉ Admin ghi nhận sau khi nhận tiền; chọn phương thức tiền mặt trên trang chưa có nghĩa là đã thanh toán.",
       MENU_CHANGE: "Bạn được chọn hoặc đổi giữa các combo thực đơn đang hoạt động mà không phụ thu. Trong form tạo hợp đồng, mở phần thực đơn để chọn combo hoặc món thay thế hợp lệ. Với hợp đồng đã ký, nội dung đã khóa; hãy liên hệ Admin để kiểm tra và ghi nhận thay đổi phù hợp, chatbot không tự sửa hợp đồng.",
       SIGNING: "Mở Hợp đồng → chọn hợp đồng của bạn → Ký và đặt cọc. Đọc nội dung, điền tên, ký trong khung bằng chuột hoặc chạm trên điện thoại, đồng ý điều khoản rồi xác nhận. Chỉ chủ hợp đồng được ký; chatbot không ký thay. Ký xong mới tiếp tục thanh toán cọc.",
       DOWNLOAD: "Mở Hợp đồng → chọn hợp đồng của bạn → Tải PDF. Bạn có thể lưu file trên máy hoặc in từ trình đọc PDF. Nếu có nhiều hợp đồng, chọn đúng mã cần tải; chỉ tài khoản có quyền mới xem được tài liệu.",
       TRANSFER_HELP: "Mở Hợp đồng → Thanh toán để lấy QR, số tiền và nội dung của khoản đang chờ. Chuyển đúng thông tin đang hiển thị. Nếu đã chuyển sai hoặc thiếu nội dung, giữ biên lai và liên hệ Admin đối soát; đừng chuyển lại ngay chỉ vì trạng thái chưa cập nhật. Không gửi OTP, mật khẩu hoặc thông tin thẻ cho chatbot.",
+      QR_ERROR: "Nếu QR chưa hiện, hãy chọn Tạo lại mã QR hoặc Mở trang payOS khi có liên kết. Nếu ngân hàng đã trừ tiền, giữ biên lai và chọn Kiểm tra trạng thái; không chuyển lại ngay. Nếu vẫn lỗi, liên hệ Green Wedding để kiểm tra đơn thanh toán; bạn cũng có thể chọn tiền mặt trực tiếp.",
+      OVERPAYMENT: "Nếu lỡ chuyển dư, hãy giữ biên lai và kiểm tra trạng thái khoản thu trong hợp đồng. Green Wedding cần đối soát số tiền thực nhận và phần dư trước khi thống nhất xử lý; chatbot không tự xác nhận đã nhận tiền hoặc cam kết hoàn tiền. Không gửi OTP, mật khẩu hay thông tin thẻ.",
     };
-    if (trainedTopic && howTo[trainedTopic]) return { content: howTo[trainedTopic]!, media: [], mode: "DATABASE" };
+    if (trainedTopic && howTo[trainedTopic] && !hasEstimateParameters && !dishAdvice) return { content: howTo[trainedTopic]!, media: [], mode: "DATABASE" };
     if (trainedTopic !== "COMPARE" && intents.includes("PACKAGE") && asks("gom nhung gi", "co nhung gi", "bao gom gi", "co gi", "quyen loi") && !asks("bao gia", "chi phi", "gia bao nhieu")) {
       const pkg = packages.find((p) => p.name === needs.packageName || (needs.style && hasPhrase(p.style, needs.style)));
       if (!pkg) return { content: `Bạn muốn xem hạng mục của gói nào: ${packages.map((p) => p.name).join(", ")}? Mọi gói đều gồm một combo thực đơn, âm thanh và ánh sáng.`, media: [], mode: "DATABASE" };
@@ -138,7 +157,7 @@ export const answerChatMessage = async (message: string, recentMessages: History
       const optional = pkg.packageItems.filter((i) => !i.isRequired).map((i) => i.catalogItem.name);
       return { content: `${pkg.name} gồm: một combo thực đơn bạn chọn, âm thanh và ánh sáng${required.length ? `, ${required.join(", ")}` : ""}. Các phần này không phụ thu.${optional.length ? ` Tùy chọn tính thêm khi chọn: ${optional.join(", ")}.` : ""}`, media: [], mode: "DATABASE" };
     }
-    if (intents.includes("PROCESS") && !intents.includes("POLICY")) return { content: `Các bước: chọn gói${needs.packageName ? ` (${needs.packageName})` : ""} và combo → nhập ngày, địa điểm → tạo và ký hợp đồng → đặt cọc ${env.DEFAULT_DEPOSIT_RATE}% → tổ chức tiệc → chốt bàn giao, hư hại → thanh toán số còn lại. ${!needs.eventDate ? "Bạn dự kiến tổ chức ngày nào (DD/MM/YYYY)?" : !needs.location ? "Bạn dự định tổ chức tại địa điểm nào?" : "Bạn có thể mở trang Tạo hợp đồng để kiểm tra và xác nhận các lựa chọn."}`, media: [], mode: "DATABASE" };
+    if (intents.includes("PROCESS") && !intents.includes("POLICY") && !requestingPackageEstimate) return { content: `Các bước: chọn gói${needs.packageName ? ` (${needs.packageName})` : ""} và combo → nhập ngày, địa điểm → tạo và ký hợp đồng → đặt cọc ${env.DEFAULT_DEPOSIT_RATE}% → tổ chức tiệc → chốt bàn giao, hư hại → thanh toán số còn lại. ${!needs.eventDate ? "Bạn dự kiến tổ chức ngày nào (DD/MM/YYYY)?" : !needs.location ? "Bạn dự định tổ chức tại địa điểm nào?" : "Bạn có thể mở trang Tạo hợp đồng để kiểm tra và xác nhận các lựa chọn."}`, media: [], mode: "DATABASE" };
   }
   if (financial) {
     if (trainedTopic === "PAYMENT_DELAY") sections.push("Mình không thể xác nhận đã nhận tiền chỉ từ lời nhắn. Hãy kiểm tra đúng khoản thu/nội dung chuyển khoản và giữ biên lai để Admin đối soát nếu ngân hàng đã trừ tiền mà hệ thống chưa cập nhật. Không chuyển lại ngay; không gửi OTP hay mật khẩu.");
@@ -187,7 +206,7 @@ export const answerChatMessage = async (message: string, recentMessages: History
     const special = dietaryRequests.length > 0;
     const compare = trainedTopic === "COMPARE" || hasPhrase(current, "so sanh");
     const cheaper = trainedTopic === "CHEAPER" || hasPhrase(current, "re hon") || hasPhrase(current, "tiet kiem hon");
-    const namedNow = packages.filter((p) => hasPhrase(message, p.name) || hasPhrase(message, p.style));
+    const namedNow = packages.filter((p) => hasPackagePhrase(message, p.name) || hasPhrase(message, p.style));
     const selectedPackage = packages.find((p) => p.name === needs.packageName);
     const menuNow = menus.filter((m) => hasPhrase(message, m.name));
     const tables = needs.tableCount;
@@ -197,7 +216,14 @@ export const answerChatMessage = async (message: string, recentMessages: History
         ...optional.map((i) => ({ unitPrice: Number(i.catalogItem.unitPrice), quantity: i.quantity })),
       ] });
     };
-    if (needs.priceFilter && (!intents.includes("MENU") || turnNeeds.priceFilter)) {
+    // Khi khách đã chuyển từ tìm theo giá sang chọn đích danh gói,
+    // ngân sách cũ chỉ là thông tin đối chiếu, không được chặn báo giá gói mới.
+    const hasCurrentPriceConstraint = turnNeeds.priceFilter !== undefined || turnNeeds.budget !== undefined || turnNeeds.unitBudget !== undefined;
+    const inheritedFilterForSelectedPackage = selectedPackage && (turnNeeds.packageName || quotationFollowup) && needs.priceFilter && !hasCurrentPriceConstraint;
+    if (inheritedFilterForSelectedPackage && needs.priceFilter?.max !== undefined && estimate(selectedPackage).totalAmount > needs.priceFilter.max) {
+      sections.push(`Dự toán của ${selectedPackage.name} cho ${tables ?? selectedPackage.standardTables} bàn vượt mức ${money(needs.priceFilter.max)} bạn nêu trước đó. Mình vẫn báo đúng gói bạn vừa chọn để bạn cân nhắc.`);
+    }
+    if (needs.priceFilter && !inheritedFilterForSelectedPackage && (!intents.includes("MENU") || turnNeeds.priceFilter)) {
       const filter = needs.priceFilter;
       const candidates = namedNow.length ? namedNow : packages;
       const matches = candidates.map((p) => ({ p, pricing: estimate(p) })).filter(({ pricing }) => (filter.min === undefined || pricing.totalAmount >= filter.min) && (filter.max === undefined || pricing.totalAmount <= filter.max)).sort((a, b) => filter.kind === "AROUND" ? Math.abs(a.pricing.totalAmount - filter.amount) - Math.abs(b.pricing.totalAmount - filter.amount) : a.pricing.totalAmount - b.pricing.totalAmount);
@@ -214,7 +240,7 @@ export const answerChatMessage = async (message: string, recentMessages: History
         if (!tables) sections.push("Bạn dự kiến bao nhiêu bàn để mình tính chính xác cho gói phù hợp?");
         else if (!needs.menuName) sections.push("Bạn muốn chọn combo thực đơn nào?");
       }
-      return { content: sections.join("\n\n"), media, mode: "DATABASE" };
+      return withDishAdvice(sections.join("\n\n"), media);
     }
     if (intents.includes("PACKAGE") || (!intents.includes("MENU") && wantAdvice)) {
       const candidates = !cheaper && namedNow.length ? namedNow : !cheaper && !compare && selectedPackage ? [selectedPackage] : packages;
@@ -225,7 +251,7 @@ export const answerChatMessage = async (message: string, recentMessages: History
         const fitB = needs.style && hasPhrase(b.p.style, needs.style) ? 1 : 0;
         return fitB - fitA || a.pricing.totalAmount - b.pricing.totalAmount;
       });
-      const within = tables && needs.budget ? ranked.filter((r) => r.pricing.totalAmount <= needs.budget!) : ranked;
+      const within = needs.budget ? ranked.filter((r) => r.pricing.totalAmount <= needs.budget!) : ranked;
       const choices = (compare || !within.length ? ranked : within).slice(0, 3);
       if (tables && needs.budget && !within.length && ranked.length) sections.push(`Phần chi phí đã xác định của các phương án đang xét đều vượt ngân sách ${money(needs.budget)}. Có thể cân nhắc giảm số bàn hoặc điều chỉnh lựa chọn với nhân viên; mình không tự giảm giá.`);
       if (cheaper) sections.push(referenceAmount !== undefined && !ranked.length ? `Với số bàn, thực đơn và tùy chọn hiện tại, chưa có gói đang hoạt động có phần chi phí thấp hơn ${selectedPackage!.name}. Có thể xem lại số bàn hoặc tùy chọn; mình chưa tự bỏ lựa chọn của bạn.` : "Mình giữ nhu cầu đã có và sắp các lựa chọn theo phần chi phí xác định từ thấp đến cao; lựa chọn rẻ hơn có thể khác phong cách hoặc hạng mục.");
@@ -233,16 +259,21 @@ export const answerChatMessage = async (message: string, recentMessages: History
       for (const { p, pricing } of choices) {
         const required = p.packageItems.filter((i) => i.isRequired).map((i) => i.catalogItem.name);
         const optional = p.packageItems.filter((i) => !i.isRequired && needs.optionalItems.includes(i.catalogItem.name));
-        sections.push(`${p.name} — ${p.style}${needs.style && hasPhrase(p.style, needs.style) ? ", phù hợp phong cách bạn nêu" : ""}. ${p.description.slice(0, 350)}\n${tables ? `Dự toán ${tables} bàn` : `Tham khảo theo ${p.standardTables} bàn chuẩn, chưa phải số bàn bạn chọn`}: gói ${money(pricing.packageAmount)}; thực đơn ${selectedMenu ? selectedMenu.name : "chưa chọn combo"}: đã bao gồm trong gói, không phụ thu; tùy chọn khác ${optional.length ? optional.map((i) => i.catalogItem.name).join(", ") : "chưa chọn"}: ${money(pricing.itemAmount)}. Tổng phần đã tính ${money(pricing.totalAmount)}; cọc dự kiến ${env.DEFAULT_DEPOSIT_RATE}%: ${money(pricing.depositAmount)}. Âm thanh và ánh sáng đã bao gồm, không tính thêm. Hạng mục bắt buộc đã nằm trong giá gói${required.length ? `: ${required.join(", ")}` : ""}.`);
+        sections.push(`${p.name} — ${p.style}${needs.style && hasPhrase(p.style, needs.style) ? ", phù hợp phong cách bạn nêu" : ""}. ${p.description.slice(0, 350)}\nGiá niêm yết: ${money(Number(p.basePrice))} cho ${p.standardTables} bàn chuẩn.${tables && tables !== p.standardTables ? ` Phần giá gói cho ${tables} bàn được tính bằng ${money(Number(p.basePrice))} × ${tables} ÷ ${p.standardTables}, làm tròn đến đồng.` : ""}\n${tables ? `Dự toán ${tables} bàn` : `Tham khảo theo ${p.standardTables} bàn chuẩn, chưa phải số bàn bạn chọn`}: gói ${money(pricing.packageAmount)}; thực đơn ${selectedMenu ? selectedMenu.name : "chưa chọn combo"}: đã bao gồm trong gói, không phụ thu; tùy chọn khác ${optional.length ? optional.map((i) => i.catalogItem.name).join(", ") : "chưa chọn"}: ${money(pricing.itemAmount)}. Tổng phần đã tính ${money(pricing.totalAmount)}; cọc dự kiến ${env.DEFAULT_DEPOSIT_RATE}%: ${money(pricing.depositAmount)}. Âm thanh và ánh sáng đã bao gồm, không tính thêm. Hạng mục bắt buộc đã nằm trong giá gói${required.length ? `: ${required.join(", ")}` : ""}.`);
         addMedia(p.imageUrl, p.name);
       }
       if (choices.length) sections.push("Giá gói đã gồm một combo thực đơn bạn chọn, âm thanh và ánh sáng; đổi giữa các combo đang hoạt động không làm tăng giá. Các hạng mục tùy chọn khác chỉ cộng thêm nếu bạn chọn. Giá và khả năng cung cấp được kiểm tra lại khi tạo hợp đồng.");
       const unavailableItems = needs.optionalItems.filter((name) => choices.length && choices.every(({ p }) => !p.packageItems.some((i) => i.catalogItem.name === name)));
       if (unavailableItems.length) sections.push(`Chưa cộng ${unavailableItems.join(", ")} vì không thuộc gói đang xét; cần chọn hạng mục hợp lệ trong form.`);
-      const questions = [!tables ? needs.guestCount ? `Bạn đã nêu ${needs.guestCount} khách; dự kiến bố trí bao nhiêu bàn? Mình chưa tự quy đổi khách thành bàn.` : "Bạn dự kiến bao nhiêu bàn?" : "", needs.budget === undefined ? "Ngân sách dự kiến của bạn là bao nhiêu?" : "", !selectedMenu ? "Bạn muốn chọn combo thực đơn nào trong gói?" : "", !needs.eventDate ? "Bạn dự kiến ngày tổ chức nào?" : "", !needs.location ? "Địa điểm tổ chức ở đâu?" : ""].filter(Boolean).slice(0, 2);
+      const questions = [!tables ? needs.guestCount ? `Bạn đã nêu ${needs.guestCount} khách; dự kiến bố trí bao nhiêu bàn? Mình chưa tự quy đổi khách thành bàn.` : "Bạn dự kiến bao nhiêu bàn?" : "", needs.budget === undefined && !selectedPackage && !namedNow.length ? "Ngân sách dự kiến của bạn là bao nhiêu?" : "", !selectedMenu && !dishAdvice ? "Bạn muốn chọn combo thực đơn nào trong gói?" : "", !needs.eventDate ? "Bạn dự kiến ngày tổ chức nào?" : "", !needs.location ? "Địa điểm tổ chức ở đâu?" : ""].filter(Boolean).slice(0, dishAdvice ? 1 : 2);
       if (questions.length) sections.push(questions.join(" "));
     }
-    if (intents.includes("MENU")) {
+    if (intents.includes("MENU") && !dishAdvice) {
+      const sameNameMenus = menus.filter(m => m.name === needs.menuName);
+      if (sameNameMenus.length > 1 && !compare) {
+        sections.push(`Có nhiều combo cùng tên ${needs.menuName}: ${sameNameMenus.map(m => `${m.groupName} — ${m.name}`).join("; ")}. Bạn muốn xem combo thuộc bộ thực đơn nào?`);
+        return withDishAdvice(sections.join("\n\n"), media);
+      }
       const menuCandidates = compare && menuNow.length ? menuNow : selectedMenu ? [selectedMenu] : menus;
       const choices = menuCandidates.slice(0, 3);
       sections.push(choices.length ? choices.map((m) => {
@@ -256,8 +287,8 @@ export const answerChatMessage = async (message: string, recentMessages: History
     if (otherRequests.length) sections.push(`Đã ghi nhận yêu cầu khác: ${otherRequests.join("; ")}. Các yêu cầu này chưa được xác nhận cung cấp hoặc báo giá riêng; cần nhân viên kiểm tra trước khi chốt.`);
   }
   if (intents.includes("CONTACT")) sections.push(`${env.BUSINESS_NAME}: ${env.BUSINESS_ADDRESS}. ${contact}`);
-  if (intents.includes("PROCESS")) sections.push("Các bước: chọn gói và hạng mục → chọn thực đơn/món thay thế → nhập ngày, địa điểm → tạo hợp đồng → ký điện tử → thanh toán cọc qua ngân hàng hoặc tiền mặt → theo dõi thực hiện. Chatbot chỉ tư vấn và đọc dữ liệu, không thực hiện các thao tác này thay bạn.");
-  if (sections.length) return { content: `${intents.includes("GREETING") ? "Xin chào! " : ""}${sections.join("\n\n")}`, media, mode: "DATABASE" };
+  if (intents.includes("PROCESS") && !wantAdvice) sections.push("Các bước: chọn gói và hạng mục → chọn thực đơn/món thay thế → nhập ngày, địa điểm → tạo hợp đồng → ký điện tử → thanh toán cọc qua ngân hàng hoặc tiền mặt → theo dõi thực hiện. Chatbot chỉ tư vấn và đọc dữ liệu, không thực hiện các thao tác này thay bạn.");
+  if (sections.length || dishAdvice) return withDishAdvice(`${intents.includes("GREETING") ? "Xin chào! " : ""}${sections.join("\n\n")}`, media);
   if (hasPhrase(current, "cam on")) return { content: "Rất vui được hỗ trợ bạn! Khi cần kiểm tra lịch, xem gói hoặc điều chỉnh dự toán, bạn cứ nhắn mình nhé.", media, mode: "DATABASE" };
   if (intents.length === 1 && intents[0] === "GREETING") return { content: "Xin chào! Mình có thể tư vấn gói cưới, thực đơn, dự toán, lịch và tra cứu hợp đồng của bạn. Bạn đang cần hỗ trợ điều gì?", media, mode: "DATABASE" };
   const fallback = `Mình có thể hỗ trợ gói cưới, thực đơn, lịch, hợp đồng và thanh toán. ${needs.tableCount ? `Đã ghi nhận ${needs.tableCount} bàn. ` : ""}${needs.budget ? `Ngân sách ${money(needs.budget)}. ` : ""}Bạn muốn xem phương án hay cần hỗ trợ nội dung nào? ${contact}`;

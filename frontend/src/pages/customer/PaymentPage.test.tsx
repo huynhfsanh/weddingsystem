@@ -72,3 +72,21 @@ it("cấu hình không dùng payOS không hiện lại tài khoản cũ từ met
   await render(); await waitFor(() => expect(container.textContent).toContain("Phương thức thanh toán"));
   expect(container.textContent).not.toContain("old-virtual-account"); expect(container.querySelector('a[href="https://pay.example.test/old"]')).toBeNull(); expect(http.post).not.toHaveBeenCalled();
 });
+
+it("đơn được khôi phục không có QR vẫn mở được trang payOS và đối soát", async () => {
+  http.post.mockResolvedValue({ data: { data: { checkoutUrl: "https://pay.payos.vn/web/verified-link-1", orderCode: 1, paymentLinkId: "verified-link-1", amount: 100, description: "GWTEST123", status: "PENDING", recovered: true } } });
+  await render();
+  await waitFor(() => expect(container.querySelector('a[href="https://pay.payos.vn/web/verified-link-1"]')).not.toBeNull());
+  expect(container.textContent).toContain("đơn thanh toán hiện có");
+  expect(container.textContent).not.toContain("Chưa có cấu hình tài khoản");
+  expect(container.textContent).not.toContain("Thanh toán chuyển khoản hiện chưa sẵn sàng");
+  expect(container.textContent).not.toContain("Casso");
+  expect([...container.querySelectorAll("button")].find(b => b.textContent?.includes("Kiểm tra trạng thái"))?.disabled).toBe(false);
+});
+
+it("đơn khôi phục PAID hướng dẫn đối soát và không yêu cầu chuyển thêm", async () => {
+  http.post.mockResolvedValue({ data: { data: { checkoutUrl: "https://pay.payos.vn/web/verified-link-1", orderCode: 1, paymentLinkId: "verified-link-1", amount: 100, description: "GWTEST123", status: "PAID", recovered: true } } });
+  await render();
+  await waitFor(() => expect(container.textContent).toContain("không chuyển thêm tiền"));
+  expect(contract.payments[0].receivedAmount).toBe(0);
+});

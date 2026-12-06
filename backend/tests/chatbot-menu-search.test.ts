@@ -25,3 +25,15 @@ it("món chưa có trả kết quả rỗng để backend không bịa", () => {
   const query = extractDishQuery("Có món tiramisu không?")!; expect(query.terms).toEqual(["tiramisu"]); expect(searchMenuDishes(menus, query)).toEqual([]);
 });
 it.each(["Tôi dị ứng tôm", "Không ăn tôm thì chọn menu nào?", "Menu không có tôm", "Thực đơn không chứa hải sản", "Tôi kiêng món gà", "Menu ăn chay nào phù hợp?", "Cho xem các món khác", "Tôi muốn xem số hotline", "Ngày năm sau còn lịch không?", "Cả hai gói gồm gì?"])("không hiểu sai thành tìm món muốn ăn: %s", (q) => expect(extractDishQuery(q)).toBeUndefined());
+
+it.each(["Thực đơn có bò không?", "thuc don co bo khong?", "Menu phải có món bò"])("tìm bò không trả Gà bó xôi: %s", (question) => {
+  const catalog = [{ name: "Bò", groupName: "Menu", dishes: [{ name: "Bò xào thiên lý" }, { name: "Bo ne banh da" }] }, { name: "Gà", groupName: "Menu", dishes: [{ name: "Gà bó xôi" }] }];
+  const matches = searchMenuDishes(catalog, extractDishQuery(question)!);
+  expect(matches.map(m => m.menu.name)).toEqual(["Bò"]);
+  expect(matches[0]!.dishes.map(d => d.name)).toEqual(["Bò xào thiên lý", "Bo ne banh da"]);
+});
+
+it("tìm cá không trả cà chua và tìm cua không lấy chữ của", () => {
+  const catalog = [{ name: "Rau", groupName: "Menu", dishes: [{ name: "Salad cà chua" }, { name: "Món ngon của bếp" }] }, { name: "Hải sản", groupName: "Menu", dishes: [{ name: "Cá hấp" }, { name: "Cua rang me" }] }];
+  for (const ingredient of ["cá", "cua"]) expect(searchMenuDishes(catalog, extractDishQuery(`Menu có ${ingredient} không?`)!).map(m => m.menu.name)).toEqual(["Hải sản"]);
+});

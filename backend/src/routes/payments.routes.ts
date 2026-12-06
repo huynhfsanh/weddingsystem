@@ -12,6 +12,7 @@ import { createCode } from "../utils/codes.js";
 import { writeAuditLog } from "../services/audit.service.js";
 import { applyTransfer, quarantineReference } from "../services/payment.service.js";
 import { verifyCasso } from "../domain/casso.js";
+import { createOrRecoverPayosCheckout } from "../services/payos-checkout.service.js";
 
 const router = Router();
 
@@ -172,9 +173,7 @@ router.post("/:id/payos-link", asyncHandler(async (req, res) => {
   if (amount <= 0) throw new ApiError(409, "Khoan thanh toan da duoc thanh toan du");
   const clientUrl = frontendUrl(req.header("origin") ?? undefined);
   const returnBase = `${clientUrl}/customer/contracts/${payment.contractId}/payment`;
-  let link;
-  try {
-    link = await getPayOS().paymentRequests.create({
+  const link = await createOrRecoverPayosCheckout({
       orderCode: payosOrderCode(payment.transactionCode),
       amount,
       description: payment.transferContent.slice(0, 25),
@@ -184,23 +183,20 @@ router.post("/:id/payos-link", asyncHandler(async (req, res) => {
       buyerEmail: payment.contract.customer.email,
       buyerPhone: payment.contract.customer.phone ?? undefined,
       items: [{ name: payment.type === "DEPOSIT" ? "Dat coc tiec cuoi" : "Thanh toan hop dong", quantity: 1, price: amount }],
-    });
-  } catch (error) {
-    console.warn("Khong the tao lien ket payOS", error instanceof Error ? error.message : "unknown error");
-    throw new ApiError(502, "Khong the ket noi payOS. Vui long thu lai hoac dung thong tin chuyen khoan ben duoi");
-  }
+    }, Number(payment.expectedAmount));
   const payosMetadata = {
-    bin: link.bin,
+    ...(link.bin ? { bin: link.bin } : {}),
     orderCode: link.orderCode,
     paymentLinkId: link.paymentLinkId,
     checkoutUrl: link.checkoutUrl,
-    qrCode: link.qrCode,
-    accountNumber: link.accountNumber,
-    accountName: link.accountName,
+    ...(link.qrCode ? { qrCode: link.qrCode } : {}),
+    ...(link.accountNumber ? { accountNumber: link.accountNumber } : {}),
+    ...(link.accountName ? { accountName: link.accountName } : {}),
     amount: link.amount,
     description: link.description,
     status: link.status,
     expiredAt: link.expiredAt ?? null,
+    ...(link.recovered ? { recovered: true } : {}),
   };
   await prisma.contractPayment.update({
     where: { id: payment.id },

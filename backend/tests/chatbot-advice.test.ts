@@ -7,7 +7,7 @@ vi.mock("../src/services/capacity.service.js", () => ({ checkCapacity: mocks.cap
 import { answerChatMessage, detectChatIntents } from "../src/services/chatbot.service.js";
 import { extractNeeds } from "../src/domain/chatbot-context.js";
 import { calculateContractPricing } from "../src/domain/pricing.js";
-import { chatbotExamples } from "../src/domain/chatbot-examples.js";
+import { baseChatbotExamples as chatbotExamples } from "../src/domain/chatbot-examples.js";
 const packages = [
   { id: "rustic", name: "Gói Rustic", style: "Rustic", description: "Mộc mạc", imageUrl: null, basePrice: 20000000, standardTables: 20, packageItems: [{ isRequired: true, quantity: 1, catalogItem: { name: "Sân khấu", unitPrice: 9000000 } }, { isRequired: false, quantity: 2, catalogItem: { name: "Hoa trang trí", unitPrice: 1000000 } }] },
   { id: "modern", name: "Gói Hiện đại", style: "Hiện đại", description: "Trang trí hiện đại", imageUrl: null, basePrice: 30000000, standardTables: 20, packageItems: [] },
@@ -196,4 +196,105 @@ it("chatbot giải thích đúng quy tắc đặt tiếp ngay sau khi thanh toá
   const a = await answerChatMessage("Tôi được đặt hợp đồng mới khi nào?", history, "owner");
   expect(a.content).toMatch(/tối đa 3 tiệc/); expect(a.content).toMatch(/đã thanh toán đủ/); expect(a.content).toMatch(/không cần chờ thêm ngày/);
   expect(a.content).not.toMatch(/Dự toán/); expect(mocks.ai).not.toHaveBeenCalled();
+});
+
+describe("Nhu cầu nhiều điều kiện với tên gói thực tế", () => {
+  const catalog = [
+    { id: "economy", name: "Goi Tiet kiem", style: "Toi gian", description: "Tiệc cưới tiết kiệm", basePrice: 10000, standardTables: 15, imageUrl: "https://example.test/economy.jpg", packageItems: [] },
+    { id: "traditional", name: "Goi Truyen thong", style: "Truyen thong", description: "Truyền thống", basePrice: 20000, standardTables: 20, imageUrl: "https://example.test/traditional.jpg", packageItems: [] },
+    { id: "rustic", name: "Goi Rustic", style: "Rustic", description: "Rustic", basePrice: 30000, standardTables: 20, imageUrl: "https://example.test/rustic.jpg", packageItems: [] },
+  ];
+  const menuCatalog = [
+    { name: "Thực đơn bò", groupName: "Bộ thực đơn 1", pricePerTable: 99999, dishes: [{ name: "Bò xào thiên lý", imageUrl: "https://example.test/beef.jpg" }] },
+    { name: "Thực đơn gà", groupName: "Bộ thực đơn 1", pricePerTable: 88888, dishes: [{ name: "Gà bó xôi", imageUrl: "https://example.test/chicken.jpg" }] },
+  ];
+  beforeEach(() => { mocks.packages.mockResolvedValue(catalog); mocks.menus.mockResolvedValue(menuCatalog); });
+
+  it.each(["gói cưới tiết kiệm", "gói tiết kiệm", "goi cuoi tiet kiem"])("chỉ báo gói được chọn qua cách gọi %s", async (name) => {
+    const answer = await answerChatMessage(`tôi muốn đặt ${name} với 100 bàn`, []);
+    expect(answer.content).toContain("Goi Tiet kiem");
+    expect(answer.content).toContain("Dự toán 100 bàn: gói 66.667 VNĐ");
+    expect(answer.content).toContain("Giá niêm yết: 10.000 VNĐ cho 15 bàn chuẩn");
+    expect(answer.content).not.toMatch(/Goi Truyen thong|Goi Rustic|Ngân sách dự kiến/);
+    expect(answer.media.map(m => m.url)).toEqual(["https://example.test/economy.jpg"]);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("tái hiện nguyên câu của khách: giữ gói, số bàn và yêu cầu bò cùng lúc", async () => {
+    const question = "tôi muốn đặt gói cưới tiết kiệm với 100 bàn và thực đơn phải có bò";
+    const answer = await answerChatMessage(question, []);
+    expect(answer.content).toContain("Goi Tiet kiem");
+    expect(answer.content).toContain("Dự toán 100 bàn: gói 66.667 VNĐ");
+    expect(answer.content).toContain("cọc dự kiến 50%: 33.334 VNĐ");
+    expect(answer.content).toContain("Thực đơn bò: Bò xào thiên lý");
+    expect(answer.content).not.toMatch(/Goi Truyen thong|Goi Rustic|Gà bó xôi|Thực đơn gà|Ngân sách dự kiến/);
+    expect(answer.media.map(m => m.url)).toEqual(["https://example.test/economy.jpg", "https://example.test/beef.jpg"]);
+    expect(mocks.ai).not.toHaveBeenCalled();
+  });
+
+  it("nhắc lại gói và số bàn vẫn giữ yêu cầu món bò từ lượt trước", async () => {
+    const answer = await answerChatMessage("tôi muốn đặt gói cưới tiết kiệm với 100 bàn", [{ role: "USER", content: "tôi muốn đặt gói cưới tiết kiệm với 100 bàn và thực đơn phải có bò" }]);
+    expect(answer.content).toContain("Dự toán 100 bàn");
+    expect(answer.content).toContain("Bò xào thiên lý");
+    expect(answer.content).not.toMatch(/Goi Truyen thong|Goi Rustic|Gà bó xôi/);
+  });
+
+  it("câu đặt tiệc có gói, bàn và món không bị trả riêng hướng dẫn quy trình", async () => {
+    const answer = await answerChatMessage("Tôi muốn đặt tiệc gói cưới tiết kiệm 100 bàn, menu có bò", []);
+    expect(answer.content).toContain("Dự toán 100 bàn");
+    expect(answer.content).toContain("Bò xào thiên lý");
+    expect(answer.content).not.toContain("Các bước:");
+  });
+
+  it("không có món yêu cầu vẫn giữ báo giá đúng gói và nói rõ thiếu món", async () => {
+    const answer = await answerChatMessage("Gói cưới tiết kiệm 100 bàn và thực đơn có món dê", []);
+    expect(answer.content).toContain("Dự toán 100 bàn");
+    expect(answer.content).toContain("Chưa tìm thấy");
+    expect(answer.content).not.toMatch(/Goi Truyen thong|Goi Rustic|Bò xào thiên lý|Gà bó xôi/);
+  });
+
+  it("khách hỏi riêng món sau báo giá không bị nhồi lại báo giá", async () => {
+    const answer = await answerChatMessage("Cho tôi xem món bò", [{ role: "USER", content: "Gói cưới tiết kiệm 100 bàn" }]);
+    expect(answer.content).toContain("Bò xào thiên lý");
+    expect(answer.content).not.toMatch(/Dự toán|Goi Tiet kiem —/);
+  });
+
+  it("chuyển từ gói trong lịch sử sang gói cưới tiết kiệm chỉ giữ lựa chọn mới", async () => {
+    const answer = await answerChatMessage("Đổi sang gói cưới tiết kiệm với 100 bàn", [{ role: "USER", content: "Chọn Goi Rustic 20 bàn" }]);
+    expect(answer.content).toContain("Dự toán 100 bàn: gói 66.667 VNĐ");
+    expect(answer.content).not.toMatch(/Goi Rustic|Goi Truyen thong/);
+  });
+
+  it("khách chủ động so sánh hai gói thì vẫn trả đủ hai gói được hỏi", async () => {
+    const answer = await answerChatMessage("So sánh gói cưới tiết kiệm và gói Rustic cho 100 bàn", []);
+    expect(answer.content).toContain("Goi Tiet kiem");
+    expect(answer.content).toContain("Goi Rustic");
+    expect(answer.content).not.toContain("Goi Truyen thong");
+  });
+
+  it.each([false, true])("ngân sách 50k cũ không chặn gói vừa chọn, kể cả yêu cầu bò: %s", async (withBeef) => {
+    const question = `tôi muốn đặt gói cưới tiết kiệm với 100 bàn${withBeef ? " và thực đơn phải có bò" : ""}`;
+    const answer = await answerChatMessage(question, [{ role: "USER", content: "gói cưới 50k" }]);
+    expect(answer.content).toContain("Dự toán 100 bàn: gói 66.667 VNĐ");
+    expect(answer.content).toContain("vượt mức 50.000 VNĐ bạn nêu trước đó");
+    expect(answer.content).not.toMatch(/không có gói đang hoạt động khớp|Mình hiểu bạn muốn tìm gói cưới tối đa|Goi Rustic|Goi Truyen thong|Gà bó xôi/);
+    if (withBeef) expect(answer.content).toContain("Bò xào thiên lý");
+  });
+
+  it("tên danh mục có dấu vẫn nhận câu hỏi có hoặc không dấu, không mất yêu cầu món", async () => {
+    mocks.packages.mockResolvedValue(catalog.map(p => p.id === "economy" ? { ...p, name: "Gói Tiết kiệm", style: "Tối giản" } : p));
+    for (const question of ["tôi muốn đặt gói cưới tiết kiệm với 100 bàn và thực đơn phải có bò", "toi muon dat goi cuoi tiet kiem voi 100 ban va thuc don phai co bo"]) {
+      const answer = await answerChatMessage(question, [{ role: "USER", content: "gói cưới 50k" }]);
+      expect(answer.content).toContain("Gói Tiết kiệm");
+      expect(answer.content).toContain("Dự toán 100 bàn: gói 66.667 VNĐ");
+      expect(answer.content).toContain("Bò xào thiên lý");
+      expect(answer.content).not.toMatch(/Gà bó xôi|Goi Rustic|Goi Truyen thong/);
+    }
+  });
+
+  it("khách vẫn yêu cầu rõ giới hạn 50k trong câu mới thì tiếp tục tôn trọng giới hạn", async () => {
+    const answer = await answerChatMessage("Gói cưới tiết kiệm 100 bàn nhưng ngân sách tối đa 50k", []);
+    expect(answer.content).toContain("không có gói đang hoạt động khớp");
+    expect(answer.content).not.toContain("Goi Rustic");
+  });
 });

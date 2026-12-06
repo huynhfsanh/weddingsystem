@@ -3,7 +3,8 @@ import { vietnamDateKey } from "./vietnam-time.js";
 import { extractBudget, extractMoneyMentions, extractPackagePriceFilter, extractUnitBudget, type PackagePriceFilter } from "./vietnamese-money.js";
 import { matchChatbotExample } from "./chatbot-examples.js";
 
-import { normalizeChat, hasPhrase } from "./chatbot-language.js";
+import { normalizeChat, hasPhrase, hasPackagePhrase } from "./chatbot-language.js";
+import { extractDishQuery, isDietaryDishRequest, isAdditionalDishRequest, type DishQuery } from "./chatbot-menu-search.js";
 export { normalizeChat, hasPhrase } from "./chatbot-language.js";
 export const HISTORY_DAYS = 30;
 export const HISTORY_LIMIT = 40;
@@ -21,13 +22,15 @@ export interface CustomerNeeds {
   style?: string;
   packageName?: string;
   menuName?: string;
+  dishRequest?: string;
+  dishQuery?: DishQuery;
   contractCode?: string;
   optionalItems: string[];
   specialRequests: string[];
 }
 export const boundedHistory = (messages: HistoryMessage[], now = new Date()) => messages.filter((m) => !m.createdAt || new Date(m.createdAt).getTime() >= now.getTime() - HISTORY_DAYS * 86400000).slice(-HISTORY_LIMIT).map((m) => ({ ...m, content: m.content.slice(0, 2000) }));
 
-export const extractNeeds = (messages: HistoryMessage[], catalogs: { packages: string[]; menus: string[]; optionalItems: string[]; styles?: string[] }, now = new Date()): CustomerNeeds => {
+export const extractNeeds = (messages: HistoryMessage[], catalogs: { packages: string[]; menus: string[]; optionalItems: string[]; styles?: string[]; dishes?: string[] }, now = new Date()): CustomerNeeds => {
   const needs: CustomerNeeds = { source: "USER", optionalItems: [], specialRequests: [] };
   for (const message of boundedHistory(messages, now)) {
     if (message.role.toUpperCase() !== "USER") continue;
@@ -45,8 +48,20 @@ export const extractNeeds = (messages: HistoryMessage[], catalogs: { packages: s
     if (tables && +tables[1]! > 0 && +tables[1]! <= 1000) needs.tableCount = +tables[1]!;
     if (guests && +guests[1]! > 0 && +guests[1]! <= 10000) needs.guestCount = +guests[1]!;
     for (const style of [...new Set(["Rustic", "Hiện đại", "Truyền thống", "VIP", "Tiết kiệm", ...(catalogs.styles ?? [])])]) if (hasPhrase(text, style)) needs.style = style;
-    for (const name of catalogs.packages) if (hasPhrase(text, name) && !hasPhrase(text, `khong chon ${name}`) && !hasPhrase(text, `bo ${name}`)) needs.packageName = name;
-    for (const name of catalogs.menus) if (hasPhrase(text, name)) needs.menuName = hasPhrase(text, `bo ${name}`) || hasPhrase(text, `khong chon ${name}`) ? undefined : name;
+    for (const name of catalogs.packages) if (hasPackagePhrase(raw, name)) {
+      if (hasPackagePhrase(raw, `khong chon ${name}`) || hasPackagePhrase(raw, `bo ${name}`)) {
+        if (needs.packageName === name) needs.packageName = undefined;
+      } else needs.packageName = name;
+    }
+    const dishQuery = extractDishQuery(raw, catalogs.dishes);
+    if (dishQuery) {
+      needs.dishQuery = isAdditionalDishRequest(raw) && needs.dishQuery && !dishQuery.excludedTerms?.length
+        ? { ...needs.dishQuery, terms: [...new Set([...needs.dishQuery.terms, ...dishQuery.terms])], all: true }
+        : dishQuery;
+      needs.dishRequest = raw;
+    } else if (isDietaryDishRequest(raw)) { needs.dishRequest = undefined; needs.dishQuery = undefined; }
+    const menuText = text.replace(/\b(thuc don|menu|combo) so (\d+)\b/g, "$1 $2");
+    for (const name of catalogs.menus) if (hasPhrase(menuText, name)) needs.menuName = hasPhrase(menuText, `bo ${name}`) || hasPhrase(menuText, `khong chon ${name}`) ? undefined : name;
     for (const name of catalogs.optionalItems) {
       if (hasPhrase(text, name)) {
         if ([`bo ${normalizeChat(name)}`, `khong chon ${normalizeChat(name)}`, `khong lay ${normalizeChat(name)}`].some((p) => hasPhrase(text, p))) needs.optionalItems = needs.optionalItems.filter((item) => item !== name);
@@ -68,6 +83,10 @@ export const extractNeeds = (messages: HistoryMessage[], catalogs: { packages: s
       const key = iso ? `${iso[1]}-${iso[2]}-${iso[3]}` : local?.[3] ? `${local[3]}-${local[2]!.padStart(2, "0")}-${local[1]!.padStart(2, "0")}` : undefined;
       needs.invalidDate = !key || !z.iso.date().safeParse(key).success || key < vietnamDateKey(now);
       needs.eventDate = needs.invalidDate ? undefined : key;
+    } else if (needs.eventDate && /\b(?:hom sau|ngay ke tiep|ngay tiep theo)\b/.test(text)) {
+      const next = new Date(`${needs.eventDate}T00:00:00Z`);
+      next.setUTCDate(next.getUTCDate() + 1);
+      needs.eventDate = next.toISOString().slice(0, 10);
     }
   }
   if (needs.unitBudget) {

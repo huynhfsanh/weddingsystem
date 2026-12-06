@@ -2,7 +2,7 @@ import { afterAll, beforeAll, beforeEach, expect, it, vi } from "vitest";
 import express from "express";
 import type { Server } from "node:http";
 const mock = vi.hoisted(() => ({
-  db: { user: { findUnique: vi.fn() }, weddingContract: { findUnique: vi.fn() }, contractPayment: { findFirst: vi.fn(), create: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn() }, auditLog: { create: vi.fn() } },
+  db: { user: { findUnique: vi.fn() }, weddingContract: { findUnique: vi.fn() }, contractPayment: { findFirst: vi.fn(), create: vi.fn(), update: vi.fn(), findUnique: vi.fn(), findUniqueOrThrow: vi.fn() }, auditLog: { create: vi.fn() } },
   provider: { paymentRequests: { create: vi.fn(), get: vi.fn() } }, transfer: vi.fn(),
 }));
 vi.mock("../src/config/prisma.js", () => ({ prisma: { ...mock.db, $transaction: (fn: any) => fn(mock.db) } }));
@@ -21,7 +21,7 @@ beforeAll(async () => {
 afterAll(async () => { await new Promise<void>((resolve, reject) => server.close((error) => error ? reject(error) : resolve())); });
 beforeEach(() => {
   vi.resetAllMocks();
-  payment = { id: "pay-1", transactionCode: "PAY-1", type: "DEPOSIT", expectedAmount: 100, receivedAmount: 0, status: "PENDING", metadata: { payos: { checkoutUrl: "https://pay.example.test/1" } }, contract: { customerId: "CUSTOMER", status: "PENDING_DEPOSIT", signature: {}, customer: {} } };
+  payment = { id: "pay-1", contractId: "c1", transferContent: "GWTEST", transactionCode: "PAY-1", type: "DEPOSIT", expectedAmount: 100, receivedAmount: 0, status: "PENDING", metadata: { payos: { checkoutUrl: "https://pay.example.test/1" } }, contract: { customerId: "CUSTOMER", status: "PENDING_DEPOSIT", signature: {}, customer: { fullName: "Khách kiểm thử", email: "customer@example.test" } } };
   mock.db.user.findUnique.mockImplementation(async ({ where }) => ({ status: "ACTIVE", role: { code: where.id } }));
   mock.db.contractPayment.findUnique.mockImplementation(async () => payment);
   mock.db.contractPayment.findUniqueOrThrow.mockImplementation(async () => payment);
@@ -80,4 +80,81 @@ it("khoản đã đủ tiền vẫn đồng bộ được giao dịch đến mu�
   mock.transfer.mockResolvedValue({ credited: true, duplicate: false, transaction: { requiresReview: true } });
   await post("/pay-1/payos-sync");
   expect(mock.transfer).toHaveBeenCalledWith(expect.objectContaining({ reference: "late-1", amount: 20 }));
+});
+
+it.each(["231", "423"])("khôi phục đơn đã có khi payOS trả mã %s, không tạo đơn khác", async (code) => {
+  payment.metadata = {}; payment.contractId = "c1"; payment.transferContent = "GWTEST";
+  mock.provider.paymentRequests.create.mockRejectedValue(Object.assign(new Error("provider failure"), { code }));
+  mock.provider.paymentRequests.get.mockImplementation(async (orderCode: number) => ({ id: "verified-link-1", orderCode, amount: 100, amountPaid: 0, amountRemaining: 100, status: "PENDING" }));
+  const response = await post("/pay-1/payos-link");
+  expect(response.status).toBe(200);
+  expect((await response.json()).data).toMatchObject({ recovered: true, checkoutUrl: "https://pay.payos.vn/web/verified-link-1", status: "PENDING" });
+  expect(mock.provider.paymentRequests.create).toHaveBeenCalledTimes(1);
+  expect(mock.provider.paymentRequests.get.mock.calls[0]![0]).toBe(mock.provider.paymentRequests.create.mock.calls[0]![0].orderCode);
+  expect(mock.db.contractPayment.update).toHaveBeenCalledWith(expect.objectContaining({ data: { metadata: expect.objectContaining({ payos: expect.objectContaining({ recovered: true }) }) } }));
+  expect(mock.transfer).not.toHaveBeenCalled();
+});
+
+it("payOS 423 không đọc lại được đơn trả thông báo VietQR Pro, không lưu link giả", async () => {
+  payment.metadata = {};
+  mock.provider.paymentRequests.create.mockRejectedValue(Object.assign(new Error("provider failure"), { code: "423" }));
+  mock.provider.paymentRequests.get.mockRejectedValue(Object.assign(new Error("missing"), { code: "101" }));
+  const response = await post("/pay-1/payos-link");
+  expect(response.status).toBe(503);
+  expect((await response.json()).message).toContain("VietQR Pro");
+  expect(mock.db.contractPayment.update).not.toHaveBeenCalled();
+  expect(mock.transfer).not.toHaveBeenCalled();
+});
+
+it.each([
+  { orderCode: 1, amount: 100, amountRemaining: 100, status: "PENDING" },
+  { amount: 999, amountRemaining: 100, status: "PENDING" },
+  { amount: 100, amountRemaining: 100, status: "CANCELLED" },
+  { amount: 100, amountRemaining: 100, status: "FAILED" },
+  { amount: 100, amountRemaining: 100, status: "EXPIRED" },
+])("không dùng đơn khôi phục sai mã, sai số tiền hoặc đã đóng: %j", async (override) => {
+  payment.metadata = {};
+  mock.provider.paymentRequests.create.mockRejectedValue(Object.assign(new Error("duplicate"), { code: "231" }));
+  mock.provider.paymentRequests.get.mockImplementation(async (orderCode: number) => ({ id: "verified-link-1", orderCode, amount: 100, amountRemaining: 100, status: "PENDING", ...override }));
+  const response = await post("/pay-1/payos-link");
+  expect([409, 502]).toContain(response.status);
+  expect(mock.db.contractPayment.update).not.toHaveBeenCalled();
+  expect(mock.transfer).not.toHaveBeenCalled();
+});
+
+it("không đưa link thu quá công nợ khi khách đã nộp một phần qua kênh khác", async () => {
+  payment.metadata = {}; payment.receivedAmount = 50; payment.status = "PARTIAL";
+  mock.provider.paymentRequests.create.mockRejectedValue(Object.assign(new Error("duplicate"), { code: "231" }));
+  mock.provider.paymentRequests.get.mockImplementation(async (orderCode: number) => ({ id: "verified-link-1", orderCode, amount: 100, amountRemaining: 100, status: "PENDING" }));
+  expect((await post("/pay-1/payos-link")).status).toBe(409);
+  expect(mock.db.contractPayment.update).not.toHaveBeenCalled();
+});
+
+it("khôi phục đơn PAID chỉ trả link để kiểm tra, không tự ghi nhận tiền", async () => {
+  payment.metadata = {};
+  mock.provider.paymentRequests.create.mockRejectedValue(Object.assign(new Error("duplicate"), { code: "231" }));
+  mock.provider.paymentRequests.get.mockImplementation(async (orderCode: number) => ({ id: "verified-link-1", orderCode, amount: 100, amountRemaining: 0, status: "PAID" }));
+  const response = await post("/pay-1/payos-link");
+  expect(response.status).toBe(200);
+  expect((await response.json()).data.status).toBe("PAID");
+  expect(mock.transfer).not.toHaveBeenCalled();
+});
+
+it("tạo QR thành công lưu dữ liệu payOS và không gọi khôi phục", async () => {
+  payment.metadata = {};
+  mock.provider.paymentRequests.create.mockImplementation(async (request) => ({ ...request, bin: "970422", accountNumber: "test-account", accountName: "TEST", paymentLinkId: "verified-link-1", checkoutUrl: "https://pay.payos.vn/web/verified-link-1", qrCode: "verified-qr", status: "PENDING" }));
+  const response = await post("/pay-1/payos-link");
+  expect(response.status).toBe(200);
+  expect((await response.json()).data.qrCode).toBe("verified-qr");
+  expect(mock.db.contractPayment.update).toHaveBeenCalledTimes(1);
+  expect(mock.provider.paymentRequests.get).not.toHaveBeenCalled();
+});
+
+it("không biến lỗi mạng thành giao dịch đã thu", async () => {
+  payment.metadata = {};
+  mock.provider.paymentRequests.create.mockRejectedValue(Object.assign(new Error("timeout"), { name: "ConnectionTimeoutError" }));
+  mock.provider.paymentRequests.get.mockRejectedValue(new Error("offline"));
+  expect((await post("/pay-1/payos-link")).status).toBe(502);
+  expect(mock.db.contractPayment.update).not.toHaveBeenCalled();
+  expect(mock.transfer).not.toHaveBeenCalled();
 });

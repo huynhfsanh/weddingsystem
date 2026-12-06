@@ -45,7 +45,7 @@ export const extractBudget = (message: string): number | undefined => {
   const before = text.slice(0, amount.start).trim();
   const after = text.slice(amount.end);
   if (/\b(?:la bao nhieu|la may|bang bao nhieu|nghia la|tuc la)\b/.test(after)) return undefined;
-  const explicit = /(?:ngan sach|kinh phi|budget|du tru|tai chinh)(?:\s+(?:cua|toi|minh|em|la|tam|khoang|toi da|duoi|chi|co))*\s*[:=]?\s*$/.test(before)
+  const explicit = /(?:ngan sach|kinh phi|budget|du tru|tai chinh)(?:\s+(?:ca tiec|ca dam|toan bo tiec|tong tiec|cua|toi|minh|em|la|tam|khoang|toi da|duoi|chi|co))*\s*[:=]?\s*$/.test(before)
     || /(?:toi|minh|em|bon minh|vo chong minh)\s+(?:co|chi co|du kien chi|chi duoc|muon chi)(?:\s+(?:tam|khoang|toi da|duoi))*\s*$/.test(before)
     || /^(?:toi da|duoi|khoang|tam)\s*$/.test(before);
   return explicit || before === "" ? amount.value : undefined;
@@ -62,7 +62,7 @@ export const extractPackagePriceFilter = (message: string): PackagePriceFilter |
   const after = text.slice(first.end).trim();
   const search = /(?:tu van|bao gia|tim|chon|muon|can|co)\b.*\b(?:goi|tiec)\b/.test(before)
     || /^(?:goi(?: cuoi)?|tiec(?: cuoi)?)(?:\s+(?:gia|tam|khoang|tu|tren|duoi|toi da|it nhat|toi thieu|dung|chinh xac))*$/.test(before);
-  const comparative = /^(?:tro len|tro xuong)\b/.test(after) || /\b(?:tu|tren|duoi|toi da|it nhat|toi thieu)\s*$/.test(before);
+  const comparative = /^(?:tro len|tro xuong|do lai)\b/.test(after) || /\b(?:tu|tren|duoi|toi da|it nhat|toi thieu)\s*$/.test(before);
   if (!search && !((before === "" || /\b(?:ngan sach|kinh phi)\b/.test(before)) && comparative)) return undefined;
   if (/\b(?:gia|tri gia)\s*$/.test(before) && /\b(?:co gi|gom gi|gom nhung gi|co nhung gi)\b/.test(after)) return undefined;
   if (amounts.length === 2) {
@@ -71,7 +71,7 @@ export const extractPackagePriceFilter = (message: string): PackagePriceFilter |
     return { kind: "RANGE", amount: first.value, min: first.value, max: second.value };
   }
   if (/^tro len\b/.test(after) || /\b(?:tu|it nhat|toi thieu)\s*$/.test(before)) return { kind: "MIN", amount: first.value, min: first.value };
-  if (/^tro xuong\b/.test(after) || /\btoi da\s*$/.test(before)) return { kind: "MAX", amount: first.value, max: first.value };
+  if (/^(?:tro xuong|do lai)\b/.test(after) || /\btoi da\s*$/.test(before)) return { kind: "MAX", amount: first.value, max: first.value };
   if (/\btren\s*$/.test(before)) return { kind: "MIN", amount: first.value, min: first.value + 1 };
   if (/\bduoi\s*$/.test(before)) return { kind: "MAX", amount: first.value, max: first.value - 1 };
   if (/\b(?:tam|khoang)\s*$/.test(before)) return { kind: "AROUND", amount: first.value };

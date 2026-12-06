@@ -1,0 +1,31 @@
+[
+  {
+    "name": "Chọn gói sau ngân sách, thêm món và hỏi tổng",
+    "turns": [
+      "Có gói nào 50k đổ lại không?",
+      "Thôi chị chọn gói tiết kiệm, 100 bàn.",
+      "Menu phải có bò nha.",
+      "Có cả tôm nữa thì càng tốt.",
+      "Báo tổng với tiền cọc giúp chị."
+    ]
+  },
+  {
+    "name": "Đổi gói, giữ bàn, tránh bò và xin ảnh",
+    "turns": [
+      "Cho em gói truyền thống 30 bàn.",
+      "À đổi sang tiết kiệm nha.",
+      "Số bàn vẫn vậy.",
+      "Không ăn bò, chọn gà hoặc cá thôi.",
+      "Gửi hình những món phù hợp."
+    ]
+  },
+  {
+    "name": "Hỏi lịch, thêm số bàn nhưng chưa đặt",
+    "turns": [
+      "20/12/2026 còn nhận tiệc không?",
+      "Ngày đó em làm 50 bàn.",
+      "Em hỏi trước thôi, chưa đặt nha.",
+      "Nếu chốt thì cần làm gì?"
+    ]
+  }
+]

@@ -33,11 +33,11 @@ const catalogs: Array<{ name: string; type: CatalogType; unit: string; unitPrice
 ];
 
 const packages = [
-  { name: "Goi Tiet kiem", slug: "goi-tiet-kiem", style: "Toi gian", basePrice: 10000, standardTables: 15, isFeatured: false, imageUrl: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=85", description: "Lua chon gon gang, am cung cho tiec cuoi quy mo nho." },
-  { name: "Goi Truyen thong", slug: "goi-truyen-thong", style: "Truyen thong", basePrice: 20000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85", description: "Khong gian trang trong voi day du nghi le va dich vu can thiet." },
-  { name: "Goi Rustic", slug: "goi-rustic", style: "Rustic", basePrice: 30000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1600&q=85", description: "Chat lieu moc, hoa la tu nhien va khong gian gan gui." },
-  { name: "Goi Hien dai", slug: "goi-hien-dai", style: "Hien dai", basePrice: 40000, standardTables: 25, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&q=85", description: "Thiet ke thanh lich, anh sang tinh te va quy trinh chuyen nghiep." },
-  { name: "Goi VIP", slug: "goi-vip", style: "Sang trong", basePrice: 50000, standardTables: 30, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1600&q=85", description: "Trai nghiem tron goi cao cap voi trang tri va dich vu ca nhan hoa." },
+  { name: "Gói Tiết kiệm", slug: "goi-tiet-kiem", style: "Tối giản", basePrice: 10000, standardTables: 15, isFeatured: false, imageUrl: "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=85", description: "Lua chon gon gang, am cung cho tiec cuoi quy mo nho." },
+  { name: "Gói Truyền thống", slug: "goi-truyen-thong", style: "Truyền thống", basePrice: 20000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=85", description: "Khong gian trang trong voi day du nghi le va dich vu can thiet." },
+  { name: "Gói Rustic", slug: "goi-rustic", style: "Rustic", basePrice: 30000, standardTables: 20, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1507504031003-b417219a0fde?auto=format&fit=crop&w=1600&q=85", description: "Chat lieu moc, hoa la tu nhien va khong gian gan gui." },
+  { name: "Gói Hiện đại", slug: "goi-hien-dai", style: "Hiện đại", basePrice: 40000, standardTables: 25, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3?auto=format&fit=crop&w=1600&q=85", description: "Thiet ke thanh lich, anh sang tinh te va quy trinh chuyen nghiep." },
+  { name: "Gói VIP", slug: "goi-vip", style: "Sang trọng", basePrice: 50000, standardTables: 30, isFeatured: true, imageUrl: "https://images.unsplash.com/photo-1544078751-58fee2d8a03b?auto=format&fit=crop&w=1600&q=85", description: "Trai nghiem tron goi cao cap voi trang tri va dich vu ca nhan hoa." },
 ];
 
 const requiredCatalogNamesByPackage: Record<string, string[]> = {

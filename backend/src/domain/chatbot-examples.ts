@@ -1,7 +1,8 @@
 import { normalizeChat } from "./chatbot-language.js";
+import { vietnameseCustomerExamples } from "./chatbot-customer-examples.js";
 
 // Dữ liệu vận hành: ví dụ nhận ý định và hướng xử lý; không chứa giá/lịch/số dư cố định.
-export const chatbotExamples = [
+export const baseChatbotExamples = [
   { topic: "MENU_SEARCH", intent: "MENU", guidance: "Tìm món theo tên/nguyên liệu trong mọi combo active; trả tên món, combo và ảnh thực; phân biệt hay/hoặc với và/cả hai, không bịa khi không tìm thấy.", questions: [
     "Menu có món gà không?", "Thực đơn nào có tôm?", "Menu có gà hay tôm không?", "Có combo nào có cả gà và tôm không?", "Mình thích ăn tôm, bên mình có món nào?", "Cho tôi xem món gà", "Có món gà nướng không?", "Gửi ảnh các món gà trong thực đơn",
   ] },
@@ -69,6 +70,20 @@ export const chatbotExamples = [
     "Tôi muốn nói chuyện với người thật", "Có ai tư vấn trực tiếp không?", "Gặp nhân viên bằng cách nào?", "Cho tôi xin số hotline", "Cửa hàng nằm ở đâu?", "Liên lạc với Green Wedding thế nào?",
   ] },
 ] as const;
+
+type SourceExample = typeof baseChatbotExamples[number] | typeof vietnameseCustomerExamples[number];
+const byTopic = new Map<SourceExample["topic"], { topic: SourceExample["topic"]; intent: SourceExample["intent"]; guidance: string; questions: string[] }>();
+const usedQuestions = new Set<string>();
+for (const source of [...baseChatbotExamples, ...vietnameseCustomerExamples]) {
+  const group = byTopic.get(source.topic) ?? { topic: source.topic, intent: source.intent, guidance: source.guidance, questions: [] };
+  if (!group.guidance.includes(source.guidance)) group.guidance += ` ${source.guidance}`;
+  for (const question of source.questions) {
+    const key = normalizeChat(question);
+    if (!usedQuestions.has(key)) { group.questions.push(question); usedQuestions.add(key); }
+  }
+  byTopic.set(source.topic, group);
+}
+export const chatbotExamples = [...byTopic.values()];
 
 export type ChatbotExample = typeof chatbotExamples[number];
 const byQuestion = new Map(chatbotExamples.flatMap((example) => example.questions.map((question) => [normalizeChat(question), example] as const)));
